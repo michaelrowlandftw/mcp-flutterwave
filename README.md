@@ -583,7 +583,7 @@ Use npm 11 or later to install from the lock file (`npx npm@11 ci`); npm 10 disa
 
 ### Contract tests (sandbox)
 
-`npm run test:contract` runs the cases from our API test findings against the real sandboxes: date formats per endpoint, clear errors before bad calls, one record after a retried create, and sandbox transfer scenarios. They are skipped unless these are set (separate names, because the unit-test config sets dummy values for the normal ones):
+CI runs `src/__tests__/contract/generic.contract.test.ts` (the spec-driven tools against Test Mode) on every push and pull request, with the `FLW_SECRET_KEY` repository secret. `npm run test:contract` runs the cases from our API test findings against the real sandboxes: date formats per endpoint, clear errors before bad calls, one record after a retried create, and sandbox transfer scenarios. They are skipped unless these are set (separate names, because the unit-test config sets dummy values for the normal ones):
 
 - `FLW_SANDBOX_CLIENT_ID`, `FLW_SANDBOX_CLIENT_SECRET`: v4 sandbox
 - `FLW_SANDBOX_SECRET_KEY`: v3 test key (`FLWSECK_TEST...`); a live key skips the v3 suite

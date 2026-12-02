@@ -40,6 +40,32 @@ jobs:
       - name: Build
         run: npm run build
 
+  contract:
+    # Test Mode contract tests of the spec-driven tools (src/__tests__/contract/generic.contract.test.ts), against the real
+    # Test Mode API. One Node version, so each run makes one mocked transfer. Secrets are not given to pull requests
+    # from forks; there the job says so and passes.
+    name: Contract tests (Test Mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      - run: npm install -g npm@11.6.2
+      - run: npm ci
+      - name: Run contract tests
+        env:
+          FLW_SANDBOX_SECRET_KEY: ${{ secrets.FLW_SECRET_KEY }}
+          FORK: ${{ github.event.pull_request.head.repo.fork }}
+        run: |
+          if [ -z "$FLW_SANDBOX_SECRET_KEY" ]; then
+            if [ "$FORK" = "true" ]; then echo "::notice::Fork pull request: no secrets, contract tests skipped"; exit 0; fi
+            echo "::error::The FLW_SECRET_KEY repository secret (a Test Mode key) is not set"; exit 1
+          fi
+          case "$FLW_SANDBOX_SECRET_KEY" in FLWSECK_TEST*) ;; *) echo "::error::FLW_SECRET_KEY is not a Test Mode key"; exit 1;; esac
+          npx vitest run src/__tests__/contract/generic.contract.test.ts
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
