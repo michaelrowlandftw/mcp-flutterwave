@@ -27,7 +27,6 @@ describe.skipIf(!isTestKey)('v3 Test Mode contract', () => {
     process.env.FLW_LOOKUP_DELAYS_MS = '2000,5000,10000';
     vi.resetModules();
     mod = {
-      ...(await import('../../tools/transfer.js')),
       ...(await import('../../tools/verify.js')),
     };
   });
@@ -49,15 +48,7 @@ describe.skipIf(!isTestKey)('v3 Test Mode contract', () => {
     expect(out.safe_to_give_value).toBe(false);
   });
 
-  it('create_transfer with a fixed reference, then a retry, gives one transfer', async () => {
-    const reference = `mcp_ct_${Date.now()}`;
-    const args = { account_bank: '044', account_number: '0690000040', amount: 100, currency: 'NGN', narration: 'mcp contract', reference };
-    const first = text(await mod.createTransfer(args));
-    expect(first).toMatch(new RegExp(`reference=${reference}|${reference}`));
-    await mod.createTransfer(args); // same reference: must not create a second transfer
-    const found = (await v3Get(`/transfers?reference=${reference}`)).data ?? [];
-    expect(found.filter((t: { reference: string }) => t.reference === reference)).toHaveLength(1);
-  }, 90_000);
+  // create_transfer was removed with the hand-written v3 tools (2026-12-02): generic.contract.test.ts covers it.
 
   it('a new transfer is not final: verify_payout says poll, not safe', async () => {
     const latest = (await v3Get('/transfers')).data.find((t: { status: string }) => t.status === 'NEW' || t.status === 'PENDING');

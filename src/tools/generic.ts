@@ -26,6 +26,20 @@ const text = (value: unknown, isError = false): Out => ({
   ...(isError ? { isError: true } : {}),
 });
 
+/**
+ * The customer's next step after a charge (3DS, a captcha, an app hand-off such as Wave): V3 puts it in one of
+ * three fields depending on the rail, so the result names it whichever was used.
+ */
+export function redirectUrlOf(response: any): string {
+  const candidates = [
+    response?.meta?.authorization?.redirect,
+    response?.data?.meta?.authorization?.redirect,
+    response?.meta?.authorization?.redirect_url,
+    response?.data?.meta?.authorization?.redirect_url,
+  ];
+  return candidates.find((value) => typeof value === 'string' && value !== '') ?? '';
+}
+
 function summaryOf(op: Operation) {
   return {
     operation_id: op.operationId,
@@ -99,7 +113,11 @@ export async function callOperation(
     return text({ http: res.status, operation_id: op.operationId, body: raw.slice(0, 500) }, true);
   }
   if (res.status >= 500 && op.class !== 'read') return withStatus(unknownOutcome(op, `HTTP ${res.status}`, body), op, args, fetchImpl);
-  const out = text({ http: res.status, operation_id: op.operationId, body }, res.status >= 400);
+  const redirect = res.status < 400 ? redirectUrlOf(body) : '';
+  const out = text(
+    { http: res.status, operation_id: op.operationId, ...(redirect ? { customer_redirect_url: redirect } : {}), body },
+    res.status >= 400,
+  );
   const message = String((body as { message?: unknown } | null)?.message ?? '');
   if (res.status >= 500 || (res.status >= 400 && UNEXPECTED.test(message))) return withStatus(out, op, args, fetchImpl);
   return out;

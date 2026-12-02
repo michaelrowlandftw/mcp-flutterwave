@@ -13,7 +13,11 @@ describe('runtime spec', () => {
     expect(ops.size).toBeGreaterThan(80);
     expect(operation('initiateTransfer').class).toBe('money');
     expect(operation('refundTransaction').class).toBe('money');
-    expect(operation('initiateBVNConsent').class).toBe('identity');
+    expect(operation('resolveAccountDetails').class).toBe('identity');
+    // BVN results carry identity data: only the restricted BVN tools reach them (Security, DX-RFC-001)
+    expect(() => operation('initiateBVNConsent')).toThrow(/initiate_bvn_verification/);
+    expect(() => operation('verifyBVNConsent')).toThrow(/get_bvn_details/);
+    expect(ops.has('verifyBVNConsent')).toBe(false);
     expect([...ops.values()].filter((o) => o.method === 'GET').every((o) => o.class === 'read')).toBe(true);
   });
 

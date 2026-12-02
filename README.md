@@ -18,13 +18,14 @@ Decided with Flutterwave Security (review of DX-RFC-001, 2026-11-17; adopted 202
 
 | Capability | Status | How |
 |---|---|---|
-| Card payments by hosted checkout | ✅ Default | `create_checkout` (v3), `create_order` (v4). The customer enters the card on Flutterwave's page, which runs 3D Secure |
-| Tokenised charge of a card saved from a 3DS checkout | ✅ Customer present | `charge_tokenized_card` (v3), `create_charge` with a saved `payment_method_id` (v4). By default every tokenised charge runs 3D Secure, so expect a redirect the customer must complete |
+| Card payments by hosted checkout | ✅ Default | `createPaymentLinkHostedCheckout` through `write_flutterwave_api` (v3), `create_order` (v4). The customer enters the card on Flutterwave's page, which runs 3D Secure |
+| Tokenised charge of a card saved from a 3DS checkout | ✅ Customer present | `createTokenizedCharge` through `move_money_flutterwave_api` (v3), `create_charge` with a saved `payment_method_id` (v4). By default every tokenised charge runs 3D Secure, so expect a redirect the customer must complete |
 | Tokenised charge without the customer present (recurring, merchant-initiated) | ⚠️ Only once Flutterwave enables it | Needs Flutterwave's approval and enablement on the merchant account |
 | Direct Charge (card number, CVV or PIN through the API) | ❌ Not available | It needs Flutterwave's approval and puts the merchant in PCI DSS scope. Approved merchants build it in their own backend, not through this server |
-| Bank account, mobile money, M-Pesa, USSD charges | ✅ | `charge_bank_account`, `charge_mobile_money`, `charge_mpesa`, `charge_ussd` (v3) |
+| Bank account, mobile money, M-Pesa, USSD charges | ✅ | `initiateCharge` with `type` (for example `mobile_money_ghana`, `mpesa`, `ussd`) through `move_money_flutterwave_api` (v3); the result names the customer's redirect whichever field V3 used |
 | BVN | ✅ Restricted | `initiate_bvn_verification` asks for confirmation before a BVN is sent; `get_bvn_details` answers match / no-match only, with no identity data |
-| Any other v3 operation | ✅ Spec-driven (v3) | `list_flutterwave_operations` and `get_flutterwave_operation` find it; `read_flutterwave_api`, `write_flutterwave_api`, `move_money_flutterwave_api` and `send_identity_flutterwave_api` call it, with the same confirmation, caps and read-only rules. See [Spec-driven tools](#spec-driven-tools-v3) |
+| Every other v3 operation | ✅ Spec-driven (v3) | `list_flutterwave_operations` and `get_flutterwave_operation` find it; `read_flutterwave_api`, `write_flutterwave_api`, `move_money_flutterwave_api` and `send_identity_flutterwave_api` call it, with the same confirmation, caps and read-only rules. See [Spec-driven tools](#spec-driven-tools-v3) |
+| FX trades (`/trade`) | ❌ Not in v3 here | Not in the candidate spec, because it has not been measured yet. RFQ quotes (`requestQuote`) are |
 | Live mode | ⛔ Off until Security approves | The conditions are built in and checked at start-up: see [Live mode](#live-mode) and [docs/security.md](docs/security.md) |
 
 The two tokenised-charge rules (3D Secure on every charge by default; customer-not-present needs enablement) are Flutterwave's stated behaviour and are **still to be verified** with a Test Mode tokenised charge of a card saved from a 3DS checkout. Nothing here is assumed from the docs alone.
@@ -35,17 +36,11 @@ The two tokenised-charge rules (3D Secure on every charge by default; customer-n
 
 - [Features](#features)
 - [Installation](#installation)
-- [Available Tools](#available-tools)
+- [Spec-driven tools (v3)](#spec-driven-tools-v3)
 - [Flutterwave v4](#flutterwave-v4)
 - [Card payments](#card-payments)
-- [Virtual Accounts](#virtual-accounts)
-- [Bill Payment Flow](#bill-payment-flow)
-- [FX Trade Flow](#fx-trade-flow)
-- [Verification](#verification)
-- [Stablecoins](#stablecoins)
 - [MCP Server Setup](#mcp-server-setup)
 - [Usage with Claude Desktop](#usage-with-claude-desktop)
-- [MCP-UI Components](#mcp-ui-components)
 - [Contributing](#contributing)
 - [Changelog](#changelog)
 - [Security](#security)
@@ -55,18 +50,12 @@ The two tokenised-charge rules (3D Secure on every charge by default; customer-n
 
 ## Features
 
-- **Checkout** — Create hosted payment links and disable them
-- **Charges** — Charge a card saved from a 3DS checkout (tokenised), a bank account, mobile money, M-Pesa or USSD. No card numbers, CVVs or PINs
-- **Charge Validation** — Validate OTP-based charges with a dedicated tool
-- **Transactions** — Verify by ID or reference, view event timeline, resend failed webhooks
-- **Transfers** — Initiate single transfers, manage beneficiaries
-- **Payment Plans** — Create and retrieve subscription plans
-- **Virtual Accounts** — Generate dedicated account numbers for NGN and GHS bank transfer collection (static or dynamic)
-- **Bill Payments** — Pay airtime, data, cable TV, electricity, internet bills and more (Nigeria)
-- **FX Trade** — Convert between NGN, GHS, and USD with live quotes (RFQ → trade in two steps)
-- **Verification** — BVN match / no-match checks, bank account name resolution, and card BIN lookup
-- **Stablecoins** — Send USDC/USDT to Polygon wallets, or convert NGN/USD fiat into stablecoins
-- **Rich UI** — Every tool returns a branded HTML card rendered inline in supported clients
+- **Every v3 operation, from the spec** — any operation in the candidate V3 spec through four calling tools by class (read, write, money, identity), with lookup tools and an operations resource. A new operation needs a new spec, not new code
+- **Safe by default** — test keys only, read-only mode, confirmation and amount caps on money-moving calls, requests checked against the spec, no card numbers, CVVs or PINs, unclear write outcomes reported as unknown and never retried
+- **Payment verification** — `verify_payment`, `verify_payout` and `verify_webhook` say whether it is safe to give value
+- **BVN** — match / no-match checks only (Nigeria)
+- **Status page** — on an unexpected failure with live keys, any open Flutterwave incident for that currency and rail
+- **v4** — the v4 tool set (default API version)
 
 ---
 
@@ -140,7 +129,7 @@ The server runs over stdio, one process per person, so the in-memory stores for 
 | `FLW_LIVE_APPROVED_CATEGORIES` | Live mode only: the money-moving categories approved for use |
 | `FLW_ENV_FILE=/path/to/file` | Loads credentials from that file. A `.env` in the working folder is **not** read, and safety switches in a file are ignored |
 | `FLW_REQUIRE_ELICITATION=true` | Blocks money-moving tools in AI clients that can't ask you to confirm directly (always on with live credentials) |
-| `FLW_MAX_AMOUNT`, `FLW_MAX_AMOUNT_<CURRENCY>` | Amount caps. With a cap set, calls whose amount or currency can't be read are refused, and so are tools that move money with no amount of their own (`retry_transfer`, `update_transfer`, `initiate_fx_trade`) |
+| `FLW_MAX_AMOUNT`, `FLW_MAX_AMOUNT_<CURRENCY>` | Amount caps. With a cap set, calls whose amount or currency can't be read are refused, and so are tools that move money with no amount of their own (`retry_transfer`, `update_transfer`; in v3, a money operation whose body has no `amount`, such as a transfer retry) |
 | `FLW_ALLOWED_URL_HOSTS=a.com,b.com` | Only these hosts are allowed in `callback_url` and `redirect_url` |
 | `FLW_TIMEOUT_MS` | API timeout (default 60 seconds); a timed-out create returns `unknown` |
 
@@ -192,95 +181,11 @@ When a call fails unexpectedly (a 5xx, an unclear outcome or a "maintenance" ans
 
 To update the spec, replace `spec/flutterwave-v3.runtime.json` with a newer runtime build; no code change is needed for new operations. A new money-moving operation is classed `money` in the build.
 
-The hand-written v3 tools below are being replaced by these tools; the ones that add checks the spec can't express (`verify_payment`, `verify_payout`, `verify_webhook`) stay.
-
-## Available Tools
-
-### Checkout
-| Tool | Description |
-|---|---|
-| `create_checkout` | Create a hosted Flutterwave payment link |
-| `disable_checkout` | Disable an existing payment link |
-
-### Charges
-| Tool | Description |
-|---|---|
-| `charge_tokenized_card` | Charge a card saved from an earlier 3DS checkout payment, by its token. Runs 3D Secure by default: the customer must be present |
-| `charge_bank_account` | Debit a bank account (NGN / GHS) |
-| `charge_mobile_money` | Mobile money — Ghana, Uganda, Rwanda, Zambia, Francophone Africa |
-| `charge_mpesa` | M-Pesa charge (KES) |
-| `charge_ussd` | USSD charge (NGN) |
-| `validate_charge` | Validate a pending bank account charge using OTP |
-
-### Transactions
-| Tool | Description |
-|---|---|
-| `read_transaction` | Get transaction details by ID |
-| `read_transaction_with_reference` | Get transaction details by `tx_ref` |
-| `read_transaction_timeline` | View the event timeline for a transaction |
-| `resend_transaction_webhook` | Resend a failed webhook |
-
-### Transfers
-| Tool | Description |
-|---|---|
-| `create_transfer` | Initiate a bank transfer |
-| `create_beneficiary` | Save a new transfer beneficiary |
-| `list_beneficiaries` | List all saved beneficiaries |
-
-### Payment Plans
-| Tool | Description |
-|---|---|
-| `create_payment_plan` | Create a recurring payment plan |
-| `get_payment_plans` | List payment plans with optional filters |
-
-### Virtual Accounts
-| Tool | Description |
-|---|---|
-| `create_virtual_account` | Create a dedicated bank account number for a customer (NGN or GHS) |
-| `get_virtual_account` | Retrieve a virtual account's status and details by `order_ref` |
-| `update_virtual_account` | Link or update the BVN on an NGN virtual account |
-| `list_virtual_account_bulk` | List all accounts created in a bulk batch |
-
-### Bill Payments
-| Tool | Description |
-|---|---|
-| `get_bill_categories` | List available bill categories (AIRTIME, CABLEBILLS, UTILITYBILLS, etc.) |
-| `get_bill_providers` | List billers/providers for a category |
-| `get_bill_items` | List payable items for a specific biller |
-| `validate_bill_customer` | Validate a customer account before payment (meter number, smartcard, etc.) |
-| `pay_bill` | Submit a bill payment |
-| `get_bill_status` | Check payment status and retrieve prepaid tokens (electricity) |
-
-### FX Trade
-| Tool | Description |
-|---|---|
-| `request_fx_quote` | Submit a Request For Quote (RFQ) for a currency conversion |
-| `get_fx_quote` | Poll the quote status — wait for READY before trading |
-| `initiate_fx_trade` | Lock in a READY quote and execute the trade |
-| `get_fx_trade` | Poll trade status until SETTLED or FAILED |
-
-### Verification
-| Tool | Description |
-|---|---|
-| `initiate_bvn_verification` | Begin a BVN consent request (confirmed first, since it sends a full BVN); returns a single-use consent URL |
-| `get_bvn_details` | Compare a completed verification with the names you expect: match / no-match only, no identity data |
-| `resolve_bank_account` | Look up the account holder name for a bank account number |
-| `verify_card_bin` | Look up card brand, type, issuer, and country from the first 6 digits |
-
-### Stablecoins
-| Tool | Description |
-|---|---|
-| `get_stablecoin_fee` | Get the transfer fee before sending — shows net amount the recipient receives |
-| `send_stablecoin` | Send USDC or USDT to a Polygon wallet address |
-| `convert_to_stablecoin` | Convert NGN or USD fiat balance into USDC or USDT |
-
-The tables above are the v3 tools. They are what the server registers unless you opt into v4.
-
----
+The only hand-written v3 tools are the ones that add checks the spec can't express: `verify_payment`, `verify_payout`, `verify_webhook`, and the BVN tools `initiate_bvn_verification` and `get_bvn_details` (match / no-match only; the spec-driven tools refuse the BVN operations). The per-area v3 tools (checkout, charges, transfers, plans, virtual accounts, bills, FX, stablecoins) were removed on 2026-12-02 after the spec-driven tools passed their Test Mode contract tests. FX trades (`/trade`) are not in the candidate spec yet, so they are not offered.
 
 ## Flutterwave v4
 
-v4 is the default. Set `FLW_API_VERSION=v3` to use the v3 tools instead. Installs that set only `FLW_SECRET_KEY` stay on v3. Names that exist in both versions (`create_transfer`, `create_virtual_account`, `get_virtual_account`, `update_virtual_account`, `resolve_bank_account`) call the v4 API in v4 mode.
+v4 is the default. Set `FLW_API_VERSION=v3` to use the v3 tools instead (the spec-driven tools above). Installs that set only `FLW_SECRET_KEY` stay on v3.
 
 The v4 tools cover every callable v4 operation in the [developer docs](https://developer.flutterwave.com/llms.txt) (57 operations, checked 12 Nov 2026).
 
@@ -328,237 +233,21 @@ This server never takes a card number, CVV or PIN. Two paths:
 
 ```
 1. New card: hosted checkout
-   create_checkout (v3) / create_order (v4)
+   write_flutterwave_api(createPaymentLinkHostedCheckout) (v3) / create_order (v4)
         ↓ customer pays on Flutterwave's page (3D Secure)
    verify_payment(id, expected amount, currency)   ← before giving value
         ↓ the verified transaction carries data.card.token
 
 2. Saved card: tokenised charge
-   charge_tokenized_card(token, email, amount, currency, redirect_url)
-        ├─ redirect   → send the customer to it (3D Secure, by default on every charge)
-        └─ completed  → verify_payment before giving value
+   move_money_flutterwave_api(createTokenizedCharge) (v3)
+        ├─ customer_redirect_url → send the customer to it (3D Secure, by default on every charge)
+        └─ completed             → verify_payment before giving value
 ```
 
 - A card can be tokenised only after it went through a 3DS checkout payment.
 - Charging a saved card with no customer present needs Flutterwave to approve and enable it on the account.
 - Both rules are Flutterwave's statements, to be verified in Test Mode.
-- The redirect URL is in a different field per rail (`meta.authorization.redirect`, `data.meta.authorization.redirect` or `meta.authorization.redirect_url`); the server reads all three.
-
----
-
-## Virtual Accounts
-
-Virtual accounts give each customer a dedicated bank account number to make transfers into. Flutterwave notifies your webhook when a payment arrives.
-
-| Feature | NGN | GHS |
-|---|---|---|
-| Dynamic (one-time) | ✓ — set `amount`, expires in ~1 hr | ✓ — use `frequency` and `duration` |
-| Static (reusable) | ✓ — `is_permanent: true`, **BVN required** | ✓ — `is_permanent: true` |
-| BVN required | Static accounts only | No |
-
-### NGN static account
-
-```json
-{
-  "email": "customer@example.com",
-  "currency": "NGN",
-  "tx_ref": "VA-NGN-001",
-  "is_permanent": true,
-  "bvn": "22415929481"
-}
-```
-
-### GHS dynamic account
-
-```json
-{
-  "email": "customer@example.com",
-  "currency": "GHS",
-  "tx_ref": "VA-GHS-001",
-  "amount": 500,
-  "frequency": 5,
-  "duration": 7
-}
-```
-
-After creation, save the `order_ref` — it is the key for retrieving or updating the account via `get_virtual_account` and `update_virtual_account`.
-
----
-
-## Bill Payment Flow
-
-Bill payments follow a 6-step discovery flow. Skip `validate_bill_customer` for airtime and mobile data.
-
-```
-1. get_bill_categories
-        ↓ choose a category (e.g. UTILITYBILLS)
-
-2. get_bill_providers(category)
-        ↓ get biller_code (e.g. "BIL127" for IKEDC)
-
-3. get_bill_items(biller_code)
-        ↓ get item_code and amount info
-
-4. validate_bill_customer(item_code, customer_id)   ← skip for AIRTIME / MOBILEDATA
-        ↓ confirm customer name and details
-
-5. pay_bill(biller_code, item_code, customer_id, amount)
-        ↓ returns reference
-
-6. get_bill_status(reference)
-        ↓ confirms completion
-          for electricity: prepaid token is in extra.token — share it with the customer
-```
-
-### Supported categories
-
-| Code | Description |
-|---|---|
-| `AIRTIME` | Mobile airtime top-up |
-| `MOBILEDATA` | Data bundle purchase |
-| `CABLEBILLS` | Cable TV (DSTV, GOTV, StarTimes) |
-| `INTSERVICE` | Internet service subscriptions |
-| `UTILITYBILLS` | Electricity (prepaid & postpaid) |
-| `TAX` | Government tax payments |
-| `DONATIONS` | Charitable donations |
-| `TRANSLOG` | Transport / logistics |
-| `DEALPAY` | Deal payments |
-| `RELINST` | Religious institutions |
-| `SCHPB` | School / education payments |
-
-> Bill payments are available for Nigeria only (`country: NG`).
-
----
-
-## FX Trade Flow
-
-Currency conversion uses a two-step quote-then-trade flow. Quotes are valid for **5 minutes** and available **weekdays only** (Monday–Friday).
-
-```
-1. request_fx_quote(base_currency, target_currency, quantity)
-        ↓ returns quote_id, status: NEW
-
-2. get_fx_quote(quote_id)   ← poll until READY or FAILED
-        ↓ READY: contains rate, approved_quantity, total_value, expiry
-
-3. initiate_fx_trade(quote_id, narration)
-        ↓ locks in rate, returns trade_id, status: NEW
-
-4. get_fx_trade(trade_id)   ← poll until SETTLED or FAILED
-        ↓ SETTLED: converted funds credited to target currency wallet instantly
-```
-
-### Supported currency pairs
-
-| Pair | Sell | Receive |
-|---|---|---|
-| NGN/USD | Nigerian Naira | US Dollar |
-| GHS/USD | Ghanaian Cedi | US Dollar |
-| USD/NGN | US Dollar | Nigerian Naira |
-
-### Quote statuses
-
-| Status | Meaning |
-|---|---|
-| `NEW` | Quote is being priced |
-| `READY` | Rate locked — call `initiate_fx_trade` now |
-| `PROCESSING` | A trade has been initiated on this quote |
-| `EXPIRED` | 5-minute window passed — submit a new quote |
-| `FAILED` | Pair unsupported, minimum not met, or account limit exceeded |
-
-### Trade statuses
-
-| Status | Meaning |
-|---|---|
-| `NEW` | Trade queued |
-| `PENDING` | Executing |
-| `SETTLED` | Funds exchanged and credited to target currency wallet |
-| `FAILED` | Insufficient balance or processing error |
-
-### Key constraints
-
-- **Minimum trade:** $1,000 USD equivalent in the base currency
-- **Quote lifetime:** 5 minutes from issuance (READY state)
-- **One-time use:** Each quote can only be used for one trade
-- **Approved quantity:** May differ from requested quantity due to liquidity or account limits — always use `approved_quantity` for reconciliation
-- **Account enablement:** Contact hi@flutterwavego.com to enable FX trading on your account
-
----
-
-## Verification
-
-### Bank Account Resolution
-
-Verify a recipient's account details before sending a transfer. Always show the resolved name to the user before proceeding.
-
-```json
-{ "account_number": "0690000040", "account_bank": "044" }
-```
-
-Common bank codes: `044` Access Bank · `057` Zenith Bank · `058` GTBank · `033` UBA · `011` First Bank
-
-### Card BIN Lookup
-
-Identify card metadata from the first 6 digits of a card number.
-
-```json
-{ "bin": "553188" }
-// → { brand: "MASTERCARD", type: "CREDIT", issuer: "NEXUS MERCHANT BANK", country: "NIGERIA" }
-```
-
-> Card numbers cannot be entered through this server; take card payments on hosted checkout.
-
-### BVN match check (Nigeria)
-
-Kept for support use, in the form Security set: the server never returns BVN identity data.
-
-```
-1. initiate_bvn_verification(bvn, firstname, lastname, redirect_url)
-        ↓ confirmation first (it sends a full BVN); returns reference + single-use consent URL
-
-2. Customer visits consent URL → approves data sharing on the NIBSS portal
-
-3. get_bvn_details(reference, expected_first_name, expected_last_name, expected_date_of_birth?)
-        ↓ { match: true | false | null, fields: { first_name: "match", last_name: "no_match", ... } }
-```
-
-> No name, date of birth, phone, NIN, photo or watchlist data leaves the server, in text or a UI card. `match` is null until consent is complete. The record's date-of-birth format is not documented, so a date the server can't read is `not_available`. Needs BVN verification enabled on the Flutterwave account.
-
----
-
-## Stablecoins
-
-Send USDC or USDT over the **Polygon network**, or convert NGN/USD fiat balances into stablecoins. Always call `get_stablecoin_fee` first so the user knows the net amount the recipient will receive.
-
-### Wallet-to-wallet transfer
-
-```
-1. get_stablecoin_fee(amount, currency: "USDT", debit_currency: "USDT")
-        ↓ shows fee and net amount
-
-2. send_stablecoin(wallet_address, amount, currency, debit_currency)
-        ↓ returns reference and transfer status
-```
-
-### Fiat-to-stablecoin conversion
-
-```
-1. get_stablecoin_fee(amount, currency: "USDC", debit_currency: "NGN")
-        ↓ shows fee (percentage-based) and net USDC amount
-
-2. convert_to_stablecoin(merchant_id, amount, currency, debit_currency: "NGN")
-        ↓ deducts NGN from your fiat wallet, credits USDC/USDT
-```
-
-### Key constraints
-
-| Constraint | Detail |
-|---|---|
-| **Network** | Polygon only — no Tron, Solana, or Stellar |
-| **Coins** | USDC and USDT |
-| **Wallet format** | EVM address: `0x` + 40 hex characters (42 total) |
-| **Fiat sources** | NGN or USD for `convert_to_stablecoin`; stablecoin must match `currency` for `send_stablecoin` |
-| **Fee type** | Flat fee for same-currency; percentage fee for fiat → stablecoin |
+- The redirect URL is in a different field per rail (`meta.authorization.redirect`, `data.meta.authorization.redirect` or `meta.authorization.redirect_url`); the result names it as `customer_redirect_url` whichever was used.
 
 ---
 
@@ -651,26 +340,16 @@ Pass `--tools=all` to enable every tool, or a comma-separated list to restrict t
 
 ```json
 "args": [
-  "--tools=create_checkout,read_transaction,create_transfer"
+  "--tools=list_flutterwave_operations,get_flutterwave_operation,read_flutterwave_api,verify_payment"
 ]
 ```
 
 **v3 accepted tool names** (`FLW_API_VERSION=v3`; use `all` to enable everything in this list):
 
 ```
-create_checkout                 disable_checkout                read_transaction
-read_transaction_with_reference read_transaction_timeline       resend_transaction_webhook
-create_transfer                 create_beneficiary              list_beneficiaries
-create_payment_plan             get_payment_plans               charge_tokenized_card
-charge_bank_account             charge_mobile_money             charge_mpesa
-charge_ussd                     validate_charge                 create_virtual_account
-get_virtual_account             update_virtual_account          list_virtual_account_bulk
-get_bill_categories             get_bill_providers              get_bill_items
-validate_bill_customer          pay_bill                        get_bill_status
-request_fx_quote                get_fx_quote                    initiate_fx_trade
-get_fx_trade                    initiate_bvn_verification       get_bvn_details
-resolve_bank_account            verify_card_bin                 get_stablecoin_fee
-send_stablecoin                 convert_to_stablecoin           verify_payment
+list_flutterwave_operations     get_flutterwave_operation       read_flutterwave_api
+write_flutterwave_api           move_money_flutterwave_api      send_identity_flutterwave_api
+initiate_bvn_verification       get_bvn_details                 verify_payment
 verify_payout                   verify_webhook                  get_sandbox_scenarios
 ```
 
@@ -694,66 +373,6 @@ In v4 mode (the default), `--tools=all` enables the [v4 accepted tool names](#fl
   }
 }
 ```
-
----
-
-## MCP-UI Components
-
-Every tool returns a rich HTML card alongside its text response, powered by [@mcp-ui/server](https://www.npmjs.com/package/@mcp-ui/server). The cards use Flutterwave's design tokens — navy `#0A0E27`, deep orange `#FF5804`, brand orange `#F5A623`, and the system sans-serif typeface.
-
-### Charge UI states
-
-| State | Card shown |
-|---|---|
-| Redirect | 3D Secure, captcha or provider page URL with a direct link |
-| OTP required | Bank message, `flw_ref` to pass to `validate_charge` |
-| Completed | Amount, status badge, transaction and Flutterwave references |
-
-### Virtual account UI
-
-The virtual account card shows the bank account number in a large, prominent box alongside the bank name, account type (Static / Dynamic), currency, expiry date, and order reference.
-
-### Bill payment UI
-
-| Tool | Card shown |
-|---|---|
-| `pay_bill` | Bill receipt — biller, item, customer ID, amount, status |
-| `get_bill_status` | Status card with prepaid token (electricity) in large monospace text, with a share note |
-
-### Verification UI
-
-The BVN tools return text only, with no card, so no identity data is rendered.
-
-| Tool | Card shown |
-|---|---|
-| `resolve_bank_account` | Green verified card — account name in large text with account number and bank code |
-| `verify_card_bin` | Brand-coloured card (Visa blue / Mastercard red / Amex blue / dark for others) — brand, type badge, issuer, country |
-
-### Stablecoin UI
-
-| Tool | Card shown |
-|---|---|
-| `get_stablecoin_fee` | Blue-themed fee card — coin pair, flat fee or percentage breakdown, net amount the recipient receives |
-| `send_stablecoin` | Transfer card — truncated wallet address, amount, status badge |
-| `convert_to_stablecoin` | Conversion card — fiat debit currency, target stablecoin, merchant ID, status |
-
-### FX trade UI
-
-Both `request_fx_quote`/`get_fx_quote` and `initiate_fx_trade`/`get_fx_trade` return dark navy-themed cards:
-
-| State | Card shown |
-|---|---|
-| Quote NEW / PROCESSING | Instrument badge, status pill, poll instruction |
-| Quote READY | Exchange rate, approved quantity, received amount, expiry, call-to-action |
-| Quote FAILED / EXPIRED | Error message with reason |
-| Trade NEW / PENDING | Amount in target currency, poll instruction |
-| Trade SETTLED | Green settled banner, target currency amount, recipient, wallet credit note |
-| Trade FAILED | Red failure banner with `response_message` |
-
-Cards are compatible with:
-
-- **MCP Inspector** — for testing during development
-- **Any MCP client** that supports the `resource` content type with HTML
 
 ---
 

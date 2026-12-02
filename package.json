@@ -35,7 +35,6 @@
   "author": "Abraham Olaobaju <olaobajua@gmail.com>",
   "license": "MIT",
   "dependencies": {
-    "@mcp-ui/server": "^5.16.3",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "openapi-fetch": "^0.15.0",
     "zod": "^4.6.7"

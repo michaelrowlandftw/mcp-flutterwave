@@ -55,10 +55,10 @@ describe('read-only mode', () => {
 
   it('refuses write tools named in --tools', () => {
     const warn = quiet();
-    expect(() => parseArgs(['--tools=read_transaction,create_transfer', '--read-only'], v3Test)).toThrow(
-      /cannot be registered: create_transfer.*--read-only=false/,
+    expect(() => parseArgs(['--tools=read_flutterwave_api,move_money_flutterwave_api', '--read-only'], v3Test)).toThrow(
+      /cannot be registered: move_money_flutterwave_api.*--read-only=false/,
     );
-    expect(parseArgs(['--tools=read_transaction', '--read-only'], v3Test).readOnly).toBe(true);
+    expect(parseArgs(['--tools=read_flutterwave_api', '--read-only'], v3Test).readOnly).toBe(true);
     warn.mockRestore();
   });
 

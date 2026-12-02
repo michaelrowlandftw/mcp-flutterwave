@@ -14,8 +14,8 @@ import { KEYCHAIN_SETTINGS, loadKeychain, osKeychainReader } from '../config/key
 import { FILE_SETTINGS } from '../config/loadEnv.js';
 import { capError } from '../tools/confirm.js';
 import { UpdateChargeSchema } from '../tools/v4/updateCharge.js';
-import { ChargeTokenizedCardSchema } from '../types/charge/schema.js';
-import { redirectUrlOf } from '../tools/charge.js';
+import { redirectUrlOf, GENERIC_TOOLS } from '../tools/generic.js';
+import { loadSpec, operation } from '../spec/runtimeSpec.js';
 import { applyToolPolicy, registeredTools } from '../tools/policy.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
@@ -77,7 +77,9 @@ describe('real registries hold no card or BVN tools', () => {
     await startServer({ tools: ['all'] });
     const names = Object.keys(registeredTools(server));
     for (const tool of REMOVED) expect(names).not.toContain(tool);
-    if (version === 'v3') expect(names).toContain('charge_tokenized_card');
+    // v3 (2026-12-02): tokenised charges go through the spec-driven money tool; no hand-written charge tools remain
+    if (version === 'v3') expect(names).toContain(GENERIC_TOOLS.money);
+    if (version === 'v3') expect(names.filter((n) => n.startsWith('charge_'))).toEqual([]);
   });
 });
 
@@ -149,18 +151,17 @@ describe('2. BVN tools: match / no-match only, confirmation before a BVN is sent
 });
 
 describe('tokenised charge of a 3DS-saved card', () => {
-  it('is a classified money-moving tool in the collections category', () => {
-    expect(MONEY_MOVING.has('charge_tokenized_card')).toBe(true);
-    expect(isClassified('charge_tokenized_card')).toBe(true);
-    expect(categoryOf('charge_tokenized_card')).toBe('collections');
+  it('is a money operation of the spec-driven tools', () => {
+    expect(operation('createTokenizedCharge').class).toBe('money');
+    expect(MONEY_MOVING.has(GENERIC_TOOLS.money)).toBe(true);
+    expect(isClassified(GENERIC_TOOLS.money)).toBe(true);
   });
 
   it('takes a token, never card data', () => {
-    const keys = Object.keys(ChargeTokenizedCardSchema);
-    expect(keys).toContain('token');
-    for (const field of ['card_number', 'cvv', 'expiry_month', 'expiry_year', 'pin', 'authorization']) {
-      expect(keys).not.toContain(field);
-    }
+    const fields = JSON.stringify(operation('createTokenizedCharge').body ?? {});
+    expect(fields).toContain('"token"');
+    for (const field of ['"card_number"', '"cvv"', '"pin"']) expect(fields).not.toContain(field);
+    expect(JSON.stringify([...loadSpec().ops.values()])).not.toContain('"card_number"');
   });
 
   it('reads the redirect from any of the three fields V3 uses', () => {
