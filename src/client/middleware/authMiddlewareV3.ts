@@ -4,7 +4,9 @@ import { setUsageHeaders } from "../../config/userAgent.js";
 import { assertSafePathParam } from "../../utils/safePath.js";
 import { V3Rejected } from "../../utils/reference.js";
 
-const rateLimiter = new RateLimiter(10, 1000);
+/** Shared by every v3 call, the spec-driven tools included (src/tools/generic.ts). */
+export const v3RateLimiter = new RateLimiter(10, 1000);
+const rateLimiter = v3RateLimiter;
 
 export const authMiddlewareV3: Middleware = {
     async onRequest({ request, params }) {

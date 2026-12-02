@@ -21,7 +21,8 @@
     "test:contract": "vitest run src/__tests__/contract"
   },
   "files": [
-    "build"
+    "build",
+    "spec"
   ],
   "keywords": [
     "mcp",
@@ -52,6 +53,7 @@
     "fast-uri": "^3.1.9",
     "ip-address": "^10.7.4",
     "body-parser": "^2.3.1",
-    "hono": "^4.13.11"
+    "hono": "^4.13.11",
+    "cross-spawn": "7.1.2"
   }
 }

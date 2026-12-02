@@ -178,3 +178,14 @@ Two independent review rounds were run on the code (no access to our own notes).
 4. **Live mode sign-off**: Security reviews this branch's conditions, then `LIVE_MODE_APPROVED` is switched on in a separate, reviewed change.
 5. **Hosted OAuth**: its own RFC, review and security test (decision 8).
 6. **Upstream**: these changes are on the fork. Abraham's upstream (`bajoski34/mcp-flutterwave`) has its own v4 line and none of the v2.0.0 controls; the two are reconciled before any upstream release.
+
+## Spec-driven tools (2026-12-02)
+
+The v3 generic tools (`src/tools/generic.ts`, README "Spec-driven tools") reach any operation in the runtime spec. Controls, all tested in `src/__tests__/generic.test.ts`:
+
+- One calling tool per class (read, write, money, identity); each refuses another class's operation before sending. Read-only mode offers only `read_flutterwave_api` and the two lookup tools.
+- Money operations go through the money guard (confirmation, amount caps from the request body; a call with no readable amount is refused under a cap). Write and identity operations are confirmed on every call.
+- Live mode: each generic tool has its own approval category (`spec_money`, `spec_writes`; identity shares `identity`). Approving `spec_money` approves every money operation in the spec, so it is separate from the named categories.
+- Raw card data: card operations, the `card` charge type and card fields are not in the runtime build, and `card_number`, `cvv`, `pin`, `encrypted_pin` and `client` are refused at any depth of the request.
+- Requests are validated against the spec (path parameters checked for dot segments, unknown query parameters refused, enums, required body fields). Writes are never retried; an unclear outcome is `unknown`.
+- Not yet run against Test Mode: a contract run of the generic tools is the condition for removing the hand-written v3 tools.

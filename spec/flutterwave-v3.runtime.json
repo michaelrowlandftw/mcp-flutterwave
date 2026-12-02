@@ -1,0 +1,3971 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Flutterwave V3 (candidate, runtime build)",
+  "version": "0.1.0-candidate+20261202",
+  "description": "Request side of the candidate Flutterwave V3 spec, generated from measured Test Mode and production answers. Runtime build for the MCP server: structure only. Operations moving money are marked x-mcp-class: money."
+ },
+ "servers": [
+  {
+   "url": "https://api.flutterwave.com"
+  }
+ ],
+ "security": [
+  {
+   "secretKey": []
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "secretKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Authorization: Bearer <secret key>. Card details for direct charges are also 3DES-encrypted with the account's encryption key (POST /v3/charges?type=card, field `client`)."
+   }
+  }
+ },
+ "paths": {
+  "/v3/accounts/resolve": {
+   "post": {
+    "operationId": "resolveAccountDetails",
+    "summary": "Resolve Account Details",
+    "tags": [
+     "Misc"
+    ],
+    "x-mcp-class": "identity",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "account_bank": {
+          "type": "string"
+         },
+         "account_number": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/accounts/token/{mandate_ref}": {
+   "get": {
+    "operationId": "getAccountToken",
+    "summary": "Get an account token",
+    "tags": [
+     "Tokenized Charges"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "mandate_ref"
+     }
+    ]
+   }
+  },
+  "/v3/accounts/tokenize": {
+   "post": {
+    "operationId": "tokenizeBankAccountMandate",
+    "summary": "Tokenize a bank account (mandate)",
+    "tags": [
+     "Tokenized Charges"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "account_bank": {
+          "type": "string"
+         },
+         "account_number": {
+          "type": "string"
+         },
+         "address": {
+          "type": "string"
+         },
+         "amount": {
+          "type": "integer"
+         },
+         "email": {
+          "type": "string"
+         },
+         "end_date": {
+          "type": "string"
+         },
+         "narration": {
+          "type": "string"
+         },
+         "phone_number": {
+          "type": "string"
+         },
+         "start_date": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/balances": {
+   "get": {
+    "operationId": "getMultipleWalletBalances",
+    "summary": "Get Multiple Wallet Balances",
+    "tags": [
+     "Misc"
+    ],
+    "x-mcp-class": "read"
+   }
+  },
+  "/v3/balances/{currency}": {
+   "get": {
+    "operationId": "getSingleWalletBalance",
+    "summary": "Get a Single Wallet Balance",
+    "tags": [
+     "Misc"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "currency"
+     }
+    ]
+   }
+  },
+  "/v3/banks/{country}": {
+   "get": {
+    "operationId": "getAllBanks",
+    "summary": "Get all Banks",
+    "tags": [
+     "Banks"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "country"
+     },
+     {
+      "in": "query",
+      "name": "include_provider_type",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/v3/banks/{id}/branches": {
+   "get": {
+    "operationId": "getBankBranches",
+    "summary": "Get Bank Branches",
+    "tags": [
+     "Banks"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/beneficiaries": {
+   "get": {
+    "operationId": "listAllTransferBeneficiaries",
+    "summary": "List all Transfer Beneficiaries",
+    "tags": [
+     "Beneficiaries"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "createTransferBeneficiary",
+    "summary": "Create a Transfer Beneficiary",
+    "tags": [
+     "Beneficiaries"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "account_bank": {
+          "type": "string"
+         },
+         "account_number": {
+          "type": "string"
+         },
+         "beneficiary_name": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/beneficiaries/{id}": {
+   "get": {
+    "operationId": "fetchTransferBeneficiary",
+    "summary": "Fetch a Transfer Beneficiary",
+    "tags": [
+     "Beneficiaries"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "deleteTransferBeneficiary",
+    "summary": "Delete a Transfer Beneficiary",
+    "tags": [
+     "Beneficiaries"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/bill-categories": {
+   "get": {
+    "operationId": "getBillCategories",
+    "summary": "Get bill categories",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read"
+   }
+  },
+  "/v3/bill-items/{item_code}/validate": {
+   "get": {
+    "operationId": "validateCustomerDetails",
+    "summary": "Validate customer details",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "item_code"
+     },
+     {
+      "in": "query",
+      "name": "code",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "customer",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/billers": {
+   "get": {
+    "operationId": "getBillersAgencies",
+    "summary": "Get billers (agencies)",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read"
+   }
+  },
+  "/v3/billers/{agency_code}/products": {
+   "get": {
+    "operationId": "getAgencyProducts",
+    "summary": "Get an agency's products",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "agency_code"
+     }
+    ]
+   }
+  },
+  "/v3/billers/{agency_code}/products/{product_code}": {
+   "get": {
+    "operationId": "getAgencyProduct",
+    "summary": "Get an agency's product",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "product_code"
+     },
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "agency_code"
+     }
+    ]
+   }
+  },
+  "/v3/billers/{biller_code}/items": {
+   "get": {
+    "operationId": "getBillInformation",
+    "summary": "Get a Bill Information",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "biller_code"
+     }
+    ]
+   }
+  },
+  "/v3/billers/{biller_code}/items/{item_code}/payment": {
+   "post": {
+    "operationId": "createBillPayment",
+    "summary": "Create a Bill Payment",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "money",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "item_code"
+     },
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "biller_code"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "integer"
+         },
+         "country": {
+          "type": "string"
+         },
+         "customer_id": {
+          "type": "string"
+         },
+         "reference": {
+          "type": "string"
+         },
+         "callback_url": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/bills": {
+   "get": {
+    "operationId": "getBills",
+    "summary": "Get bills",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "from",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/bills/history": {
+   "get": {
+    "operationId": "getBillPaymentsHistory",
+    "summary": "Get bill payments history",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "reference",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "batch_reference",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/bills/summary": {
+   "get": {
+    "operationId": "getBillPaymentsSummary",
+    "summary": "Get bill payments summary",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "from",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/bills/{category}/billers": {
+   "get": {
+    "operationId": "getBillerDetails",
+    "summary": "Get Biller Details",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "category"
+     },
+     {
+      "in": "query",
+      "name": "country",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/bills/{reference}": {
+   "get": {
+    "operationId": "getBillPaymentStatus",
+    "summary": "Get a Bill Payment Status",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "reference"
+     },
+     {
+      "in": "query",
+      "name": "verbose",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/bulk-bills": {
+   "post": {
+    "operationId": "createBulkBillsPayment",
+    "summary": "Create Bulk Bills Payment",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "money",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bulk_data": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "amount": {
+             "type": "integer"
+            },
+            "country": {
+             "type": "string"
+            },
+            "customer": {
+             "type": "string"
+            },
+            "recurrence": {
+             "type": "string"
+            },
+            "reference": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "bulk_reference": {
+          "type": "string"
+         },
+         "callback_url": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/bulk-rates": {
+   "get": {
+    "operationId": "getBulkRates",
+    "summary": "Get bulk rates",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "queryBulkRates",
+    "summary": "Query bulk rates",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "batch_reference": {
+          "type": "string"
+         },
+         "data": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "amount": {
+             "type": "integer"
+            },
+            "from": {
+             "type": "string"
+            },
+            "to": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/bulk-tokenized-charges": {
+   "post": {
+    "operationId": "createBulkTokenizedCharge",
+    "summary": "Create Bulk Tokenized Charge",
+    "tags": [
+     "Tokenized Charges"
+    ],
+    "x-mcp-class": "money",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bulk_data": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "amount": {
+             "type": "integer"
+            },
+            "country": {
+             "type": "string"
+            },
+            "currency": {
+             "type": "string"
+            },
+            "email": {
+             "type": "string"
+            },
+            "redirect_url": {
+             "type": "string"
+            },
+            "token": {
+             "type": "string"
+            },
+            "tx_ref": {
+             "type": "string"
+            },
+            "first_name": {
+             "type": "string"
+            },
+            "ip": {
+             "type": "string"
+            },
+            "last_name": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "retry_strategy": {
+          "type": "object",
+          "properties": {
+           "retry_amount_variable": {
+            "type": "integer"
+           },
+           "retry_attempt_variable": {
+            "type": "integer"
+           },
+           "retry_interval": {
+            "type": "integer"
+           }
+          }
+         },
+         "title": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/bulk-tokenized-charges/{bulk_id}": {
+   "get": {
+    "operationId": "getStatusOfBulkTokenizedCharge",
+    "summary": "Get status of Bulk Tokenized Charge",
+    "tags": [
+     "Tokenized Charges"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "bulk_id"
+     }
+    ]
+   }
+  },
+  "/v3/bulk-tokenized-charges/{bulk_id}/transactions": {
+   "get": {
+    "operationId": "getBulkTokenizedTransactions",
+    "summary": "Get Bulk Tokenized Transactions",
+    "tags": [
+     "Tokenized Charges"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "bulk_id"
+     }
+    ]
+   }
+  },
+  "/v3/bulk-transfers": {
+   "post": {
+    "operationId": "createBulkTransfer",
+    "summary": "Create a Bulk Transfer",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "money",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bulk_data": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "account_number": {
+             "type": "string"
+            },
+            "amount": {
+             "type": "integer"
+            },
+            "bank_code": {
+             "type": "string"
+            },
+            "currency": {
+             "type": "string"
+            },
+            "narration": {
+             "type": "string"
+            },
+            "meta": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "email": {
+                "type": "string"
+               },
+               "first_name": {
+                "type": "string"
+               },
+               "last_name": {
+                "type": "string"
+               },
+               "mobile_number": {
+                "type": "string"
+               },
+               "recipient_address": {
+                "type": "string"
+               }
+              }
+             }
+            },
+            "reference": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "title": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/bulk-virtual-account-numbers": {
+   "post": {
+    "operationId": "createBulkVirtualAccountNumbers",
+    "summary": "Create Bulk Virtual Account Numbers",
+    "tags": [
+     "Virtual Account Numbers"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "batch_ref": {
+          "type": "string"
+         },
+         "bulk_data": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "amount": {
+             "type": "string"
+            },
+            "email": {
+             "type": "string"
+            },
+            "firstname": {
+             "type": "string"
+            },
+            "is_permanent": {
+             "type": "boolean"
+            },
+            "lastname": {
+             "type": "string"
+            },
+            "phonenumber": {
+             "type": "string"
+            },
+            "tx_ref": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "currency": {
+          "type": "string"
+         },
+         "narration": {
+          "type": "string"
+         },
+         "accounts": {
+          "type": "integer"
+         },
+         "email": {
+          "type": "string"
+         },
+         "is_permanent": {
+          "type": "boolean"
+         },
+         "tx_ref": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/bulk-virtual-account-numbers/{batch_id}": {
+   "get": {
+    "operationId": "fetchBulkVirtualAccountDetails",
+    "summary": "Fetch Bulk Virtual Account Details",
+    "tags": [
+     "Virtual Account Numbers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "batch_id"
+     }
+    ]
+   }
+  },
+  "/v3/bvn/verifications": {
+   "post": {
+    "operationId": "initiateBVNConsent",
+    "summary": "Initiate BVN Consent",
+    "tags": [
+     "Misc"
+    ],
+    "x-mcp-class": "identity",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bvn": {
+          "type": "string"
+         },
+         "firstname": {
+          "type": "string"
+         },
+         "lastname": {
+          "type": "string"
+         },
+         "redirect_url": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/bvn/verifications/{reference}": {
+   "get": {
+    "operationId": "verifyBVNConsent",
+    "summary": "Verify BVN Consent",
+    "tags": [
+     "Misc"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "reference"
+     }
+    ]
+   }
+  },
+  "/v3/card-bins/{bin}": {
+   "get": {
+    "operationId": "resolveCardBin",
+    "summary": "Resolve Card Bin",
+    "tags": [
+     "Misc"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "bin"
+     }
+    ]
+   }
+  },
+  "/v3/chargebacks": {
+   "get": {
+    "operationId": "listChargebacks",
+    "summary": "Fetch a Chargeback",
+    "tags": [
+     "Chargebacks"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "flw_ref",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/chargebacks/{id}": {
+   "put": {
+    "operationId": "acceptOrDeclineChargeback",
+    "summary": "Accept/Decline Chargebacks",
+    "tags": [
+     "Chargebacks"
+    ],
+    "x-mcp-class": "money",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "action": {
+          "type": "string"
+         },
+         "comment": {
+          "type": "string"
+         },
+         "prooflink": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/charges": {
+   "post": {
+    "operationId": "initiateCharge",
+    "summary": "Initiate a charge",
+    "tags": [
+     "Preauthorization"
+    ],
+    "x-mcp-class": "money",
+    "parameters": [
+     {
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "account",
+        "ach_payment",
+        "applepay",
+        "bank_transfer",
+        "capitec",
+        "crypto",
+        "debit_ng_account",
+        "enaira",
+        "fawry_pay",
+        "googlepay",
+        "mobile_money_franco",
+        "mobile_money_ghana",
+        "mobile_money_rwanda",
+        "mobile_money_tanzania",
+        "mobile_money_uganda",
+        "mobile_money_zambia",
+        "mpesa",
+        "opay",
+        "ussd"
+       ]
+      },
+      "required": true,
+      "name": "type"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "type": "object",
+          "x-charge-type": "ach_payment",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          }
+         },
+         {
+          "type": "object",
+          "x-charge-type": "applepay",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          }
+         },
+         {
+          "type": "object",
+          "x-charge-type": "bank_transfer",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "is_permanent": {
+            "type": "boolean"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "card",
+          "properties": {}
+         },
+         {
+          "type": "object",
+          "x-charge-type": "debit_ng_account",
+          "properties": {
+           "account_bank": {
+            "type": "string"
+           },
+           "account_number": {
+            "type": "string"
+           },
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "account_bank",
+           "account_number",
+           "amount",
+           "currency",
+           "email",
+           "fullname",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "enaira",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          }
+         },
+         {
+          "type": "object",
+          "x-charge-type": "fawry_pay",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "phone_number",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "googlepay",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          }
+         },
+         {
+          "type": "object",
+          "x-charge-type": "mobile_money_franco",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "country": {
+            "type": "string"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           },
+           "network": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "phone_number",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "mobile_money_ghana",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "network": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "network",
+           "phone_number",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "mobile_money_rwanda",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "network": {
+            "type": "string"
+           },
+           "order_id": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "phone_number",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "mobile_money_tanzania",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "network": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "phone_number",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "mobile_money_uganda",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "network": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "phone_number",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "mobile_money_zambia",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "network": {
+            "type": "string"
+           },
+           "order_id": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "phone_number",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "mpesa",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "phone_number",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "opay",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "email",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "x-charge-type": "ussd",
+          "properties": {
+           "account_bank": {
+            "type": "string"
+           },
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "fullname": {
+            "type": "string"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "account_bank",
+           "amount",
+           "currency",
+           "email",
+           "tx_ref"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "amount": {
+            "type": "integer"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "expiry_month": {
+            "type": "string"
+           },
+           "expiry_year": {
+            "type": "string"
+           },
+           "preauthorize": {
+            "type": "boolean"
+           },
+           "redirect_url": {
+            "type": "string"
+           },
+           "tx_ref": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/charges/{flw_ref}/capture": {
+   "post": {
+    "operationId": "captureCharge",
+    "summary": "Capture a Charge",
+    "tags": [
+     "Preauthorization"
+    ],
+    "x-mcp-class": "money",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "flw_ref"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/charges/{flw_ref}/refund": {
+   "post": {
+    "operationId": "refundPreauthCharge",
+    "summary": "Create a Refund",
+    "tags": [
+     "Preauthorization"
+    ],
+    "x-mcp-class": "money",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "flw_ref"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/charges/{flw_ref}/void": {
+   "post": {
+    "operationId": "voidCharge",
+    "summary": "Void a Charge",
+    "tags": [
+     "Preauthorization"
+    ],
+    "x-mcp-class": "money",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "flw_ref"
+     }
+    ]
+   }
+  },
+  "/v3/otps": {
+   "post": {
+    "operationId": "createOTP",
+    "summary": "Create an OTP",
+    "tags": [
+     "Otps"
+    ],
+    "x-mcp-class": "identity",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "customer": {
+          "type": "object",
+          "properties": {
+           "email": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "phone": {
+            "type": "string"
+           }
+          }
+         },
+         "expiry": {
+          "type": "integer"
+         },
+         "length": {
+          "type": "integer"
+         },
+         "medium": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "send": {
+          "type": "boolean"
+         },
+         "sender": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/otps/{reference}/validate": {
+   "post": {
+    "operationId": "validateOTP",
+    "summary": "Validate an OTP",
+    "tags": [
+     "Otps"
+    ],
+    "x-mcp-class": "identity",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "reference"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "otp": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/payment-plans": {
+   "get": {
+    "operationId": "getAllPaymentPlans",
+    "summary": "Get all Payment Plans",
+    "tags": [
+     "Payment Plans"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "from",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "amount",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "interval",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "createPaymentPlan",
+    "summary": "Create a Payment Plan",
+    "tags": [
+     "Payment Plans"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "integer"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "duration": {
+          "type": "integer"
+         },
+         "interval": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/payment-plans/{id}": {
+   "get": {
+    "operationId": "getPaymentPlan",
+    "summary": "Get a Payment Plan",
+    "tags": [
+     "Payment Plans"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   },
+   "put": {
+    "operationId": "updatePaymentPlan",
+    "summary": "Update a Payment Plan",
+    "tags": [
+     "Payment Plans"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "status": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/payment-plans/{id}/cancel": {
+   "put": {
+    "operationId": "cancelPaymentPlan",
+    "summary": "Cancel a Payment Plan",
+    "tags": [
+     "Payment Plans"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/payments": {
+   "post": {
+    "operationId": "createPaymentLinkHostedCheckout",
+    "summary": "Create a payment link (hosted checkout)",
+    "tags": [
+     "Charges"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "oneOf": [
+           {
+            "type": "number"
+           },
+           {
+            "type": "string"
+           }
+          ]
+         },
+         "configurations": {
+          "type": "object",
+          "properties": {
+           "max_retry_attempt": {
+            "oneOf": [
+             {
+              "type": "integer"
+             },
+             {
+              "type": "string"
+             }
+            ]
+           },
+           "session_duration": {
+            "oneOf": [
+             {
+              "type": "integer"
+             },
+             {
+              "type": "string"
+             }
+            ]
+           }
+          }
+         },
+         "currency": {
+          "type": "string"
+         },
+         "customer": {
+          "type": "object",
+          "properties": {
+           "email": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "phone_number": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "email"
+          ]
+         },
+         "customizations": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string"
+           }
+          }
+         },
+         "payment_options": {
+          "type": "string"
+         },
+         "payment_plan": {
+          "type": "integer"
+         },
+         "redirect_url": {
+          "type": "string"
+         },
+         "tx_ref": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "redirect_url",
+         "tx_ref"
+        ]
+       }
+      }
+     }
+    },
+    "x-payment-confirmation": {
+     "role": "creates-no-transaction"
+    }
+   }
+  },
+  "/v3/payments/link/disable": {
+   "post": {
+    "operationId": "disablePaymentLink",
+    "summary": "Disable a payment link",
+    "tags": [
+     "Charges"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "link": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/payout-subaccounts": {
+   "get": {
+    "operationId": "listAllPayoutSubaccounts",
+    "summary": "List all Payout Subaccounts",
+    "tags": [
+     "Payout Subaccounts"
+    ],
+    "x-mcp-class": "read"
+   },
+   "post": {
+    "operationId": "createPayoutSubaccount",
+    "summary": "Create a Payout Subaccount",
+    "tags": [
+     "Payout Subaccounts"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "account_name": {
+          "type": "string"
+         },
+         "country": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "mobilenumber": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/payout-subaccounts/refunds": {
+   "get": {
+    "operationId": "listPayoutSubaccountRefunds",
+    "summary": "List payout subaccount refunds",
+    "tags": [
+     "Payout Subaccounts"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "from",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/payout-subaccounts/{account_reference}": {
+   "get": {
+    "operationId": "getPayoutSubaccount",
+    "summary": "Get a Payout Subaccount",
+    "tags": [
+     "Payout Subaccounts"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "account_reference"
+     },
+     {
+      "in": "query",
+      "name": "include_limits",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "updatePayoutSubaccount",
+    "summary": "Update a Payout Subaccount",
+    "tags": [
+     "Payout Subaccounts"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "account_reference"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "account_name": {
+          "type": "string"
+         },
+         "country": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "mobilenumber": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/payout-subaccounts/{account_reference}/balances": {
+   "get": {
+    "operationId": "fetchAvailableBalance",
+    "summary": "Fetch Available  Balance",
+    "tags": [
+     "Payout Subaccounts"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "account_reference"
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/payout-subaccounts/{account_reference}/static-account": {
+   "get": {
+    "operationId": "fetchStaticVirtualAccounts",
+    "summary": "Fetch Static Virtual Accounts",
+    "tags": [
+     "Payout Subaccounts"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "account_reference"
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/payout-subaccounts/{account_reference}/transactions": {
+   "get": {
+    "operationId": "fetchTransactions",
+    "summary": "Fetch Transactions",
+    "tags": [
+     "Payout Subaccounts"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "account_reference"
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/refunds": {
+   "get": {
+    "operationId": "getAllRefunds",
+    "summary": "Get all refunds",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "from",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/refunds/{id}": {
+   "get": {
+    "operationId": "getRefund",
+    "summary": "Get a refund",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/rfq": {
+   "post": {
+    "operationId": "requestQuote",
+    "summary": "Request a quote",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "base_currency": {
+          "type": "string"
+         },
+         "callback_url": {
+          "type": "string"
+         },
+         "quantity": {
+          "type": "string"
+         },
+         "reference": {
+          "type": "string"
+         },
+         "target_currency": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/rfq/{quote_id}": {
+   "get": {
+    "operationId": "getQuote",
+    "summary": "Get a quote",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "quote_id"
+     }
+    ]
+   }
+  },
+  "/v3/settlements": {
+   "get": {
+    "operationId": "getAllSettlements",
+    "summary": "Get all Settlements",
+    "tags": [
+     "Settlements"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "subaccount_id",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/settlements/{id}": {
+   "get": {
+    "operationId": "getSettlement",
+    "summary": "Get a Settlement",
+    "tags": [
+     "Settlements"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/subaccounts": {
+   "get": {
+    "operationId": "fetchAllSubaccounts",
+    "summary": "Fetch all subaccounts",
+    "tags": [
+     "Collection Subaccounts"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "account_bank",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "account_number",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "bank_name",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "createCollectionSubaccount",
+    "summary": "Create a collection subaccount",
+    "tags": [
+     "Collection Subaccounts"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "account_bank": {
+          "type": "string"
+         },
+         "account_number": {
+          "type": "string"
+         },
+         "business_email": {
+          "type": "string"
+         },
+         "business_mobile": {
+          "type": "string"
+         },
+         "business_name": {
+          "type": "string"
+         },
+         "country": {
+          "type": "string"
+         },
+         "split_type": {
+          "type": "string"
+         },
+         "split_value": {
+          "type": "number"
+         },
+         "business_contact": {
+          "type": "string"
+         },
+         "business_contact_mobile": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/subaccounts/{id}": {
+   "get": {
+    "operationId": "fetchSubaccount",
+    "summary": "Fetch a Subaccount",
+    "tags": [
+     "Collection Subaccounts"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   },
+   "put": {
+    "operationId": "updateSubaccount",
+    "summary": "Update a subaccount",
+    "tags": [
+     "Collection Subaccounts"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "account_bank": {
+          "type": "string"
+         },
+         "account_number": {
+          "type": "string"
+         },
+         "business_email": {
+          "type": "string"
+         },
+         "business_name": {
+          "type": "string"
+         },
+         "split_type": {
+          "type": "string"
+         },
+         "split_value": {
+          "type": "number"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteSubaccount",
+    "summary": "Delete a subaccount",
+    "tags": [
+     "Collection Subaccounts"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/subscriptions": {
+   "get": {
+    "operationId": "getAllSubscriptions",
+    "summary": "Get all Subscriptions",
+    "tags": [
+     "Subscriptions"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "transaction_id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "plan",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "subscribed_from",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "subscribed_to",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "next_due_from",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "next_due_to",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/subscriptions/{id}/activate": {
+   "put": {
+    "operationId": "activateSubscription",
+    "summary": "Activate a Subscription",
+    "tags": [
+     "Subscriptions"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/subscriptions/{id}/cancel": {
+   "put": {
+    "operationId": "deactivateSubscription",
+    "summary": "Deactivate a Subscription",
+    "tags": [
+     "Subscriptions"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/tokenized-charges": {
+   "post": {
+    "operationId": "createTokenizedCharge",
+    "summary": "Create a Tokenized Charge",
+    "tags": [
+     "Tokenized Charges"
+    ],
+    "x-mcp-class": "money",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "number"
+         },
+         "country": {
+          "type": "string"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "narration": {
+          "type": "string"
+         },
+         "redirect_url": {
+          "type": "string"
+         },
+         "token": {
+          "type": "string"
+         },
+         "tx_ref": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/tokens/{token}": {
+   "put": {
+    "operationId": "updateCardToken",
+    "summary": "Update a Card Token",
+    "tags": [
+     "Tokenized Charges"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "token"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "first_name": {
+          "type": "string"
+         },
+         "last_name": {
+          "type": "string"
+         },
+         "phone_number": {
+          "type": "string"
+         },
+         "full_name": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/top-bill-categories": {
+   "get": {
+    "operationId": "getSupportedBillCategories",
+    "summary": "Get Supported Bill Categories",
+    "tags": [
+     "Bill Payments"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "country",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/transactions": {
+   "get": {
+    "operationId": "getMultipleTransactions",
+    "summary": "Get Multiple Transactions",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "from",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tx_ref",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "x-payment-confirmation": {
+     "role": "fallback"
+    }
+   }
+  },
+  "/v3/transactions/fee": {
+   "get": {
+    "operationId": "getTransactionsFeesCollections",
+    "summary": "Get Transactions Fees (Collections)",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "amount",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/transactions/verify_by_reference": {
+   "get": {
+    "operationId": "verifyTransactionByTransactionReference",
+    "summary": "Verify a transaction by Transaction reference",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "tx_ref",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "x-payment-confirmation": {
+     "role": "not-for-confirmation",
+     "use_instead": [
+      "GET /v3/transactions/{id}/verify",
+      "GET /v3/transactions?tx_ref="
+     ]
+    }
+   }
+  },
+  "/v3/transactions/{id}/events": {
+   "get": {
+    "operationId": "viewTransactionTimeline",
+    "summary": "View Transaction Timeline",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/transactions/{id}/refund": {
+   "post": {
+    "operationId": "refundTransaction",
+    "summary": "Create a Refund",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "money",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "integer"
+         },
+         "callbackurl": {
+          "type": "string"
+         },
+         "comments": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/transactions/{id}/resend-hook": {
+   "post": {
+    "operationId": "resendFailedWebHooks",
+    "summary": "Resend Failed WebHooks",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/transactions/{id}/verify": {
+   "get": {
+    "operationId": "verifyTransaction",
+    "summary": "Verify a Transaction",
+    "tags": [
+     "Transactions"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ],
+    "x-payment-confirmation": {
+     "role": "primary"
+    }
+   }
+  },
+  "/v3/transfers": {
+   "get": {
+    "operationId": "fetchAllTransfers",
+    "summary": "Fetch all Transfers",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "reference",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_rate",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_debit_currency_amount",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_date_completed",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_provider_ref",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_proof",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_approver_info",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_vat",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "initiateTransfer",
+    "summary": "Initiate a Transfer",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "money",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "account_bank": {
+          "type": "string"
+         },
+         "account_number": {
+          "type": "string"
+         },
+         "amount": {
+          "type": "integer"
+         },
+         "beneficiary_name": {
+          "type": "string"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "debit_currency": {
+          "type": "string"
+         },
+         "destination_country": {
+          "type": "string"
+         },
+         "meta": {
+          "oneOf": [
+           {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "AccountNumber": {
+               "type": "string"
+              },
+              "BankName": {
+               "type": "string"
+              },
+              "BeneficiaryAddress": {
+               "type": "string"
+              },
+              "BeneficiaryCountry": {
+               "type": "string"
+              },
+              "BeneficiaryName": {
+               "type": "string"
+              },
+              "City": {
+               "type": "string"
+              },
+              "PostalCode": {
+               "type": "string"
+              },
+              "RoutingNumber": {
+               "type": "string"
+              },
+              "StreetName": {
+               "type": "string"
+              },
+              "StreetNumber": {
+               "type": "string"
+              },
+              "SwiftCode": {
+               "type": "string"
+              }
+             }
+            }
+           },
+           {
+            "type": "object",
+            "properties": {
+             "email": {
+              "type": "string"
+             },
+             "first_name": {
+              "type": "string"
+             },
+             "last_name": {
+              "type": "string"
+             },
+             "mobile_number": {
+              "type": "string"
+             },
+             "recipient_address": {
+              "type": "string"
+             }
+            }
+           }
+          ]
+         },
+         "narration": {
+          "type": "string"
+         },
+         "reference": {
+          "type": "string"
+         },
+         "callback_url": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "amount"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/transfers/fee": {
+   "get": {
+    "operationId": "getTransferFee",
+    "summary": "Get Transfer Fee",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "currency",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "amount",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/transfers/rates": {
+   "get": {
+    "operationId": "getTransferRates",
+    "summary": "Get Transfer Rates",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "amount",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "destination_currency",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "source_currency",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/transfers/{id}": {
+   "get": {
+    "operationId": "fetchTransfer",
+    "summary": "Fetch a Transfer",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/transfers/{id}/retries": {
+   "get": {
+    "operationId": "fetchTransferRetry",
+    "summary": "Fetch a Transfer Retry",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   },
+   "post": {
+    "operationId": "retryTransfer",
+    "summary": "Retry a transfer",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "money",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "integer"
+      },
+      "required": true,
+      "name": "id"
+     }
+    ]
+   }
+  },
+  "/v3/upload_image": {
+   "post": {
+    "operationId": "uploadProofImage",
+    "summary": "Upload proof (image)",
+    "tags": [
+     "Misc"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "image": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/validate-charge": {
+   "post": {
+    "operationId": "validateCharge",
+    "summary": "Validate Charge",
+    "tags": [
+     "Charges"
+    ],
+    "x-mcp-class": "money",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "flw_ref": {
+          "type": "string"
+         },
+         "otp": {
+          "type": "string"
+         },
+         "type": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/virtual-account-numbers": {
+   "post": {
+    "operationId": "createVirtualAccountNumber",
+    "summary": "Create a Virtual Account Number",
+    "tags": [
+     "Virtual Account Numbers"
+    ],
+    "x-mcp-class": "write",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "type": "integer"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "tx_ref": {
+          "type": "string"
+         },
+         "bvn": {
+          "type": "string"
+         },
+         "firstname": {
+          "type": "string"
+         },
+         "is_permanent": {
+          "type": "boolean"
+         },
+         "lastname": {
+          "type": "string"
+         },
+         "narration": {
+          "type": "string"
+         },
+         "phonenumber": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/virtual-account-numbers/{order_ref}": {
+   "get": {
+    "operationId": "fetchVirtualAccountNumber",
+    "summary": "Fetch a Virtual Account Number",
+    "tags": [
+     "Virtual Account Numbers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "order_ref"
+     }
+    ]
+   },
+   "post": {
+    "operationId": "deleteVirtualAccountNumber",
+    "summary": "Delete a Virtual Account Number",
+    "tags": [
+     "Virtual Account Numbers"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "order_ref"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "updateBVN",
+    "summary": "Update BVN",
+    "tags": [
+     "Virtual Account Numbers"
+    ],
+    "x-mcp-class": "write",
+    "parameters": [
+     {
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "required": true,
+      "name": "order_ref"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bvn": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/wallet/statement": {
+   "get": {
+    "operationId": "getBalanceHistory",
+    "summary": "Get Balance History",
+    "tags": [
+     "Misc"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "from",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "payout_id",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "payout_ref",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_payout_id",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_transaction_type",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

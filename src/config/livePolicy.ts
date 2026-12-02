@@ -29,7 +29,11 @@ export const MONEY_CATEGORIES: Record<string, readonly string[]> = {
   bills: ['pay_bill'],
   fx: ['initiate_fx_trade', 'convert_to_stablecoin'],
   // Not money, but a full BVN: approved on its own like a money category.
-  identity: ['initiate_bvn_verification'],
+  identity: ['initiate_bvn_verification', 'send_identity_flutterwave_api'],
+  // Spec-driven tools reach every operation of their class, so each needs its own approval, apart from
+  // the named categories: approving spec_money approves every money operation in the candidate spec.
+  spec_money: ['move_money_flutterwave_api'],
+  spec_writes: ['write_flutterwave_api'],
 };
 
 export function categoryOf(tool: string): string | undefined {
