@@ -21,7 +21,8 @@
     "test:contract": "vitest run src/__tests__/contract"
   },
   "files": [
-    "build"
+    "build",
+    "spec"
   ],
   "keywords": [
     "mcp",

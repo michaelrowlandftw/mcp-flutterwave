@@ -24,6 +24,7 @@ Decided with Flutterwave Security (review of DX-RFC-001, 2026-11-17; adopted 202
 | Direct Charge (card number, CVV or PIN through the API) | ❌ Not available | It needs Flutterwave's approval and puts the merchant in PCI DSS scope. Approved merchants build it in their own backend, not through this server |
 | Bank account, mobile money, M-Pesa, USSD charges | ✅ | `charge_bank_account`, `charge_mobile_money`, `charge_mpesa`, `charge_ussd` (v3) |
 | BVN | ✅ Restricted | `initiate_bvn_verification` asks for confirmation before a BVN is sent; `get_bvn_details` answers match / no-match only, with no identity data |
+| Any other v3 operation | ✅ Spec-driven (v3) | `list_flutterwave_operations` and `get_flutterwave_operation` find it; `read_flutterwave_api`, `write_flutterwave_api`, `move_money_flutterwave_api` and `send_identity_flutterwave_api` call it, with the same confirmation, caps and read-only rules. See [Spec-driven tools](#spec-driven-tools-v3) |
 | Live mode | ⛔ Off until Security approves | The conditions are built in and checked at start-up: see [Live mode](#live-mode) and [docs/security.md](docs/security.md) |
 
 The two tokenised-charge rules (3D Secure on every charge by default; customer-not-present needs enablement) are Flutterwave's stated behaviour and are **still to be verified** with a Test Mode tokenised charge of a card saved from a 3DS checkout. Nothing here is assumed from the docs alone.
@@ -171,6 +172,25 @@ The server gives the AI a guide to the Flutterwave docs, so it can help write in
 - Resource `flutterwave://docs/guide`: links to [llms.txt](https://developer.flutterwave.com/llms.txt), the full docs in Markdown, the OpenAPI spec, key pages (testing, webhooks, idempotency) and the official SDKs on GitHub.
 - Prompt `flutterwave_integration_help`: loads the same guide into the chat.
 - Server instructions tell the AI where the guide is.
+
+## Spec-driven tools (v3)
+
+Every operation in `spec/flutterwave-v3.runtime.json` can be called without a hand-written tool. The spec is a candidate Flutterwave V3 OpenAPI spec generated from measured Test Mode and production answers; this repository holds its runtime build only: request structure, and each operation's class. Raw card operations, card fields and the `card` charge type are not in it.
+
+| Tool | Class | Safety |
+|---|---|---|
+| `list_flutterwave_operations` | read | Lists operations, their class and the tool to call each with. Also the resource `flutterwave://v3/operations` |
+| `get_flutterwave_operation` | read | Parameters and request body schema of one operation |
+| `read_flutterwave_api` | read | GET operations only. Offered in read-only mode |
+| `write_flutterwave_api` | write | Creates, updates, cancels and deletes that move no money. Confirmed on every call |
+| `move_money_flutterwave_api` | money | Charges, transfers, refunds, bills, chargebacks. Confirmed on every call; the amount cap reads `body.amount` and `body.currency` (or `debit_currency`), and a call whose amount it can't read is refused while a cap is set |
+| `send_identity_flutterwave_api` | identity | BVN consent, account resolution, OTPs. Confirmed on every call |
+
+Each calling tool refuses an operation of another class, so a tool allowlist, read-only mode and the live approvals (`spec_money`, `spec_writes`, `identity`) work by tool name as for every other tool. Requests are checked against the spec before anything is sent: unknown or missing parameters, values outside an enum, missing required body fields and raw card fields anywhere are refused. A write that gets no clear answer (timeout, 5xx, a gateway page) is reported as `unknown` and never retried: look the object up by your reference before sending it again.
+
+To update the spec, replace `spec/flutterwave-v3.runtime.json` with a newer runtime build; no code change is needed for new operations. A new money-moving operation is classed `money` in the build.
+
+The hand-written v3 tools below are being replaced by these tools; the ones that add checks the spec can't express (`verify_payment`, `verify_payout`, `verify_webhook`) stay.
 
 ## Available Tools
 

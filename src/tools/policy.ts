@@ -10,7 +10,7 @@ import { SCENARIO_KEY, withScenario } from '../client/v4/scenario.js';
 import { getApiVersion } from '../config/apiVersion.js';
 
 /** Tools that create payments or payouts, or resend webhooks: they all point to the verify tools. */
-const GIVES_VALUE_SIGNAL = /^(create_|charge_|pay_bill$|send_stablecoin$|convert_to_stablecoin$|initiate_fx_trade$|resend_(transaction_)?webhook$|retry_transfer$)/;
+const GIVES_VALUE_SIGNAL = /^(create_|charge_|pay_bill$|send_stablecoin$|convert_to_stablecoin$|initiate_fx_trade$|resend_(transaction_)?webhook$|retry_transfer$|move_money_flutterwave_api$)/;
 
 /** The SDK keeps registered tools in a private map keyed by name. */
 export function registeredTools(server: McpServer): Record<string, RegisteredTool> {
@@ -129,7 +129,9 @@ export function applyToolPolicy(server: McpServer, options: Options): string[] {
       }
       tool.description = MONEY_MOVING.has(name)
         ? `${tool.description ?? ''} Moves money: the server asks for confirmation first, and refuses amounts above FLW_MAX_AMOUNT when set.`
-        : `${tool.description ?? ''} Sends personal data: the server asks for confirmation first.`;
+        : name === 'write_flutterwave_api'
+          ? `${tool.description ?? ''} Changes data in the account: the server asks for confirmation first.`
+          : `${tool.description ?? ''} Sends personal data: the server asks for confirmation first.`;
       (tool as { handler: unknown }).handler = guardMoneyTool(
         server,
         name,

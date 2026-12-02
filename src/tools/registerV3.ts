@@ -9,6 +9,7 @@ import { registerBillPaymentTools } from './bill-payment.js';
 import { registerFxTradeTools } from './fx-trade.js';
 import { registerVerificationTools } from './verification.js';
 import { registerStablecoinTools } from './stablecoin.js';
+import { registerGenericTools } from './generic.js';
 
 export function registerV3Tools() {
   registerRequiredTools();
@@ -22,4 +23,5 @@ export function registerV3Tools() {
   registerFxTradeTools();
   registerVerificationTools();
   registerStablecoinTools();
+  registerGenericTools();
 }

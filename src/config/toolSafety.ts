@@ -13,13 +13,22 @@ export const MONEY_MOVING = new Set<string>([
   'create_transfer', 'update_transfer', 'retry_transfer',
   'create_refund', 'create_chargeback', 'update_chargeback',
   'pay_bill', 'initiate_fx_trade', 'send_stablecoin', 'convert_to_stablecoin',
+  // Spec-driven: any operation the candidate spec classes as money (src/tools/generic.ts).
+  'move_money_flutterwave_api',
 ]);
 
 /**
  * Not money-moving, but sends sensitive personal data (a full BVN): confirmed like a
  * money tool (Security review of DX-RFC-001), with no amount cap.
  */
-export const CONFIRMED_WRITES = new Set<string>(['initiate_bvn_verification']);
+export const CONFIRMED_WRITES = new Set<string>([
+  'initiate_bvn_verification',
+  // Spec-driven: an AI can reach any write or identity operation through these, so each call is confirmed.
+  'write_flutterwave_api', 'send_identity_flutterwave_api',
+]);
+
+/** Spec-driven writes of any kind (create, update, cancel, delete): annotated as destructive. */
+export const GENERIC_WRITES = new Set<string>(['write_flutterwave_api', 'send_identity_flutterwave_api']);
 
 /** Removes or disables something. Repeating it has no further effect. */
 export const DELETES = new Set<string>(['delete_transfer_recipient', 'delete_transfer_sender', 'disable_checkout']);
@@ -44,7 +53,7 @@ export function isReadOnlyTool(name: string): boolean {
 }
 
 export function isClassified(name: string): boolean {
-  return isReadOnlyTool(name) || MONEY_MOVING.has(name) || DELETES.has(name) || OTHER_WRITES.has(name);
+  return isReadOnlyTool(name) || MONEY_MOVING.has(name) || DELETES.has(name) || OTHER_WRITES.has(name) || GENERIC_WRITES.has(name);
 }
 
 /** MCP tool annotations. An unclassified tool is treated as a money-moving write. */

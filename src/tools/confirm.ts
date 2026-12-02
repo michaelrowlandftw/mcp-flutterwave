@@ -78,7 +78,10 @@ export function checkToken(tool: string, args: Args, token: string, now = Date.n
  * existing payment; initiate_fx_trade uses a quote from request_fx_quote, whose
  * quantity is capped.
  */
-export const NO_AMOUNT_TOOLS = new Set(['validate_charge', 'update_charge', 'update_order', 'initiate_bvn_verification']);
+export const NO_AMOUNT_TOOLS = new Set([
+  'validate_charge', 'update_charge', 'update_order', 'initiate_bvn_verification',
+  'write_flutterwave_api', 'send_identity_flutterwave_api',
+]);
 
 /**
  * Tools that send money out but carry no amount: they act on a transfer or quote
@@ -103,6 +106,11 @@ function rawAmount(tool: string, args: Args): Raw {
     return { amount: amount?.value, currency };
   }
   if (tool === 'request_fx_quote') return { amount: args.quantity, currency: args.base_currency };
+  if (tool === 'move_money_flutterwave_api') {
+    // The amount is in the request body; an operation with none (retry, void, bulk) is refused under a cap.
+    const body = (args.body ?? {}) as Args;
+    return { amount: body.amount, currency: body.currency ?? body.debit_currency };
+  }
   if (tool === 'pay_bill') {
     // Bills are Nigeria only; any other country gives no currency, which a cap refuses (review N5).
     const country = String(args.country ?? 'NG').toUpperCase();
