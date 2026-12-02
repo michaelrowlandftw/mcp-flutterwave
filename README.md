@@ -188,6 +188,8 @@ Every operation in `spec/flutterwave-v3.runtime.json` can be called without a ha
 
 Each calling tool refuses an operation of another class, so a tool allowlist, read-only mode and the live approvals (`spec_money`, `spec_writes`, `identity`) work by tool name as for every other tool. Requests are checked against the spec before anything is sent: unknown or missing parameters, values outside an enum, missing required body fields and raw card fields anywhere are refused. A write that gets no clear answer (timeout, 5xx, a gateway page) is reported as `unknown` and never retried: look the object up by your reference before sending it again.
 
+When a call fails unexpectedly (a 5xx, an unclear outcome or a "maintenance" answer), the result also says whether Flutterwave has announced an open incident for that currency and rail on [status.flutterwave.com](https://status.flutterwave.com) (one public GET, 3-second timeout; `FLW_STATUS_CHECK=false` turns it off). The status page covers production only, so in Test Mode the result says so instead of checking, and no open incident is never taken as proof that nothing is wrong.
+
 To update the spec, replace `spec/flutterwave-v3.runtime.json` with a newer runtime build; no code change is needed for new operations. A new money-moving operation is classed `money` in the build.
 
 The hand-written v3 tools below are being replaced by these tools; the ones that add checks the spec can't express (`verify_payment`, `verify_payout`, `verify_webhook`) stay.
