@@ -74,7 +74,14 @@ describe.skipIf(!isTestKey)('v3 spec-driven tools, Test Mode contract', () => {
 
   it('sends an identity operation (account resolution)', async () => {
     const out = first(await call('identity', { operation_id: 'resolveAccountDetails', body: { account_number: '0690000040', account_bank: '044' } }));
+    if (out.status === 'unknown') {
+      // Test Mode account resolution has answered 503 after about 28 s since 2026-11-25 (the test suite's monitor).
+      // The tool must then report the outcome as unknown with the lookup advice, never as a failure or a success.
+      console.warn(`resolveAccountDetails: no clear answer from Test Mode (${out.reason})`);
+      expect(out.next_step).toMatch(/Do not send it again/);
+      return;
+    }
     expect([200, 400]).toContain(out.http); // Test Mode resolves this account; a 400 still shows the request was well formed
     expect(out.body.status).toBeDefined();
-  }, 60_000);
+  }, 90_000);
 });
