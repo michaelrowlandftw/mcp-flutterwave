@@ -85,11 +85,26 @@ export function parseSpec(raw: RawSpec): { version?: string; ops: Map<string, Op
 }
 
 export function loadSpec(): { version?: string; ops: Map<string, Operation> } {
-  if (!cached) cached = parseSpec(JSON.parse(readFileSync(SPEC_FILE, 'utf8')) as RawSpec);
+  if (!cached) {
+    cached = parseSpec(JSON.parse(readFileSync(SPEC_FILE, 'utf8')) as RawSpec);
+    for (const id of Object.keys(HANDLED_ELSEWHERE)) cached.ops.delete(id);
+  }
   return cached;
 }
 
+/**
+ * Operations the spec-driven tools do not offer, with the tool to use instead. BVN results carry identity data
+ * that Security's review of DX-RFC-001 allows only as match / no-match (src/tools/verification.ts).
+ */
+export const HANDLED_ELSEWHERE: Record<string, string> = {
+  initiateBVNConsent: 'initiate_bvn_verification',
+  verifyBVNConsent: 'get_bvn_details',
+};
+
 export function operation(id: string): Operation {
+  if (HANDLED_ELSEWHERE[id]) {
+    throw new Error(`${id} is not offered here: use ${HANDLED_ELSEWHERE[id]}, which returns match / no-match only.`);
+  }
   const op = loadSpec().ops.get(id);
   if (!op) {
     throw new Error(`Unknown operation_id "${id}". Use list_flutterwave_operations to find one.`);
