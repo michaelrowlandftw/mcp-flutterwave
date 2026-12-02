@@ -154,7 +154,7 @@ On Windows, add a Web Credential with resource `mcp-flutterwave` and user name `
 - **Usage tag:** every API call sends `User-Agent: mcp-flutterwave/<version>` and a fresh `X-Trace-Id`. They hold no customer data (#14).
 - **Test fault switch:** `FLW_FAULT` works only against the v4 sandbox and is ignored elsewhere (#8).
 - **Sandbox scenarios:** `get_sandbox_scenarios` lists documented test scenarios without card numbers. v4 charge, order and transfer tools accept `sandbox_scenario`, validated against the documented key shape and sent as `X-Scenario-Key` to the sandbox host only (#20).
-- **Contract tests:** `npm run test:contract` checks the server against the real sandboxes when sandbox credentials are set (#21). CI skips them until the credentials are repository secrets.
+- **Contract tests:** `npm run test:contract` checks the server against the real sandboxes when sandbox credentials are set (#21). CI runs the spec-driven tools' contract tests with a Test Mode key (`FLW_SECRET_KEY` secret); the other contract files still run locally only.
 - **Timeouts:** v4 calls time out after 60 seconds (`FLW_TIMEOUT_MS`), so a hung call becomes an "unknown" result, not a silent wait (#8).
 
 ## Independent reviews (13 Nov 2026)
@@ -188,5 +188,5 @@ The v3 generic tools (`src/tools/generic.ts`, README "Spec-driven tools") reach 
 - Live mode: each generic tool has its own approval category (`spec_money`, `spec_writes`; identity shares `identity`). Approving `spec_money` approves every money operation in the spec, so it is separate from the named categories.
 - Raw card data: card operations, the `card` charge type and card fields are not in the runtime build, and `card_number`, `cvv`, `pin`, `encrypted_pin` and `client` are refused at any depth of the request.
 - Requests are validated against the spec (path parameters checked for dot segments, unknown query parameters refused, enums, required body fields). Writes are never retried; an unclear outcome is `unknown`.
-- Not yet run against Test Mode: a contract run of the generic tools is the condition for removing the hand-written v3 tools.
+- Test Mode contract tests of the generic tools (`src/__tests__/contract/generic.contract.test.ts`: a list and a verify by id, refusals before sending, one mocked transfer created once and found by reference, an account resolution) run in CI on every push and pull request, with the `FLW_SECRET_KEY` repository secret (a Test Mode key; the job fails if it is missing or not a test key). Passing them is the condition for removing the hand-written v3 tools.
 - Status page (2026-12-02): on an unexpected failure the generic tools make one GET to `https://status.flutterwave.com/api/v2/incidents/unresolved.json` (no credentials, no request data sent, 3-second timeout) and add any open incident matching the call's currency and rail. Only with live credentials; in Test Mode nothing is fetched. `FLW_STATUS_CHECK=false` turns it off. Code: `src/verify/statusPage.ts`; tests: `src/__tests__/statusPage.test.ts`.
