@@ -18,7 +18,7 @@ describe('v4 api version selection', () => {
     expect(
       getApiVersion({ FLW_SECRET_KEY: 'FLWSECK_TEST-x', FLW_CLIENT_ID: 'c' }),
     ).toBe('v4');
-    expect(acceptedToolsFor('v3')).toContain('charge_tokenized_card');
+    expect(acceptedToolsFor('v3')).toContain('move_money_flutterwave_api');
     expect(acceptedToolsFor('v3')).not.toContain('charge_card');
     expect(acceptedToolsFor('v4')).not.toContain('create_card_payment_method');
   });
