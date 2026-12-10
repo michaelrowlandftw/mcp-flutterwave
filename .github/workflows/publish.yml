@@ -5,9 +5,17 @@ name: Publish Package
 # npm publishing uses trusted publishing (OIDC): no NPM_TOKEN secret exists. Set up on
 # npmjs.com: package settings, Trusted publishers, GitHub Actions, this repository,
 # workflow publish.yml (see docs/release.md).
+#
+# Registries are repository variables, so an internal registry needs no workflow edit
+# (docs/release.md, "Publishing to an internal registry"). Unset, they mean npmjs.com
+# with trusted publishing and the public MCP Registry, as before.
 on:
   release:
     types: [published]
+
+env:
+  NPM_REGISTRY_URL: ${{ vars.NPM_REGISTRY_URL || 'https://registry.npmjs.org' }}
+  PUBLISH_MCP_REGISTRY: ${{ vars.PUBLISH_MCP_REGISTRY || 'true' }}
 
 jobs:
   publish:
@@ -26,7 +34,7 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
+          registry-url: ${{ env.NPM_REGISTRY_URL }}
 
       - name: Install dependencies
         run: npm install -g npm@11.6.2 && npm ci
@@ -47,11 +55,21 @@ jobs:
       # Trusted publishing (OIDC) needs npm 11.5.1 or later (installed above) and
       # id-token: write. npm adds provenance automatically; no token is used.
       - name: Publish to npm
+        if: env.NPM_REGISTRY_URL == 'https://registry.npmjs.org'
         run: npm publish --access public
+
+      # Any other registry (an internal one) has no trusted publishing: it takes a
+      # token scoped to publishing this package, held as the NPM_TOKEN secret.
+      - name: Publish to the configured registry
+        if: env.NPM_REGISTRY_URL != 'https://registry.npmjs.org'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish
 
       # Pinned version and checksum (security review L6). To upgrade, take the
       # value for mcp-publisher_linux_amd64.tar.gz from registry_<version>_checksums.txt.
       - name: Install MCP Publisher
+        if: env.PUBLISH_MCP_REGISTRY == 'true' && env.NPM_REGISTRY_URL == 'https://registry.npmjs.org'
         env:
           MCP_PUBLISHER_VERSION: v1.8.4
           MCP_PUBLISHER_SHA256: 5dc2fd415369c73551259f31cd33e2aacc9e0d1021e7f08fef1492d93b781628
@@ -61,6 +79,7 @@ jobs:
           tar xzf mcp-publisher.tar.gz mcp-publisher
 
       - name: Get OIDC token for MCP Registry
+        if: env.PUBLISH_MCP_REGISTRY == 'true' && env.NPM_REGISTRY_URL == 'https://registry.npmjs.org'
         id: oidc
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
@@ -70,9 +89,11 @@ jobs:
             core.exportVariable('MCP_OIDC_TOKEN', token)
 
       - name: Login to MCP Registry
+        if: env.PUBLISH_MCP_REGISTRY == 'true' && env.NPM_REGISTRY_URL == 'https://registry.npmjs.org'
         run: ./mcp-publisher login github-oidc
         env:
           ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.MCP_OIDC_TOKEN }}
 
       - name: Publish to MCP Registry
+        if: env.PUBLISH_MCP_REGISTRY == 'true' && env.NPM_REGISTRY_URL == 'https://registry.npmjs.org'
         run: ./mcp-publisher publish
