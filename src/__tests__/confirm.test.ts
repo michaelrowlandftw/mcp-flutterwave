@@ -250,3 +250,19 @@ describe('self-confirmation guard (H1)', () => {
     expect(inner).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('FX quotes and trades through move_money_flutterwave_api', () => {
+  const tool = 'move_money_flutterwave_api';
+  const quote = (quantity: unknown) => ({ operation_id: 'requestQuote', body: { base_currency: 'USD', target_currency: 'NGN', quantity } });
+  it('caps the quote on its quantity in the currency sold', () => {
+    expect(capError(quote(1000), { FLW_MAX_AMOUNT_USD: '2000' }, tool)).toBeNull();
+    expect(capError(quote(5000), { FLW_MAX_AMOUNT_USD: '2000' }, tool)).toMatch(/above the cap/);
+    expect(capError(quote(5000), { FLW_MAX_AMOUNT: '2000' }, tool)).toMatch(/above the cap/);
+    expect(capError(quote('1,000'), { FLW_MAX_AMOUNT: '2000' }, tool)).toMatch(/not a plain number/);
+  });
+  it('refuses a trade under a cap: its body has only the quote id', () => {
+    const trade = { operation_id: 'initiateTrade', body: { quote_id: 'q', narration: 'n' } };
+    expect(capError(trade, { FLW_MAX_AMOUNT: '2000' }, tool)).toMatch(/no amount/);
+    expect(capError(trade, {}, tool)).toBeNull();
+  });
+});
