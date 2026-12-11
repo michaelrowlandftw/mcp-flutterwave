@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRequest, loadSpec, operation } from '../spec/runtimeSpec.js';
+import { buildRequest, loadSpec, operation, type Operation } from '../spec/runtimeSpec.js';
 import { callOperation, GENERIC_TOOLS } from '../tools/generic.js';
 import { annotationsFor, CONFIRMED_WRITES, isClassified, isReadOnlyTool, MONEY_MOVING } from '../config/toolSafety.js';
 import { capError } from '../tools/confirm.js';
@@ -48,6 +48,38 @@ describe('buildRequest', () => {
     const charge = operation('initiateCharge');
     expect(() => buildRequest(charge, { query: { type: 'card' }, body: {} })).toThrow(/must be one of/);
     expect(() => buildRequest(charge, { body: {} })).toThrow(/"type" is required/);
+  });
+
+  it('checks required fields across a union: one branch must be complete', () => {
+    // The candidate spec from +20261211 splits POST /v3/transfers into a local and an international body
+    const transfer: Operation = {
+      operationId: 'initiateTransfer', method: 'POST', path: '/v3/transfers', tags: [], class: 'money',
+      parameters: [], bodyRequired: true,
+      body: {
+        anyOf: [
+          { type: 'object', 'x-transfer-kind': 'local', required: ['account_bank', 'account_number', 'amount'] },
+          { type: 'object', 'x-transfer-kind': 'international', required: ['amount', 'currency', 'meta'] },
+        ],
+      },
+    };
+    const local = { account_bank: '044', account_number: '0690000031', amount: 100, currency: 'NGN', reference: 'r1' };
+    expect(buildRequest(transfer, { body: local }).body).toEqual(local);
+    const intl = { amount: 10, currency: 'USD', meta: [{ beneficiary_country: 'US' }], reference: 'r2' };
+    expect(buildRequest(transfer, { body: intl }).body).toEqual(intl);
+    expect(() => buildRequest(transfer, { body: { amount: 100 } })).toThrow(
+      'Missing required body fields for every kind of body: local needs account_bank, account_number; international needs currency, meta.',
+    );
+    // a branch without a kind marker is named by position
+    const unnamed: Operation = { ...transfer, body: { oneOf: [{ required: ['a'] }, { required: ['b'] }] } };
+    expect(() => buildRequest(unnamed, { body: {} })).toThrow(/branch 1 needs a; branch 2 needs b/);
+    // a plain schema is checked as before
+    const plain: Operation = { ...transfer, body: { type: 'object', required: ['amount'] } };
+    expect(() => buildRequest(plain, { body: {} })).toThrow('Missing required body fields: amount.');
+  });
+
+  it('leaves the charge union as it was: some charge types state no required fields', () => {
+    const charge = operation('initiateCharge');
+    expect(buildRequest(charge, { query: { type: 'mobile_money_ghana' }, body: {} }).method).toBe('POST');
   });
 
   it('refuses raw card data anywhere in the body', () => {
