@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Flutterwave V3 (candidate, runtime build)",
-  "version": "0.1.0-candidate+20261202",
+  "version": "0.1.0-candidate+20261209",
   "description": "Request side of the candidate Flutterwave V3 spec, generated from measured Test Mode and production answers. Runtime build for the MCP server: structure only. Operations moving money are marked x-mcp-class: money."
  },
  "servers": [
@@ -63,12 +63,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "mandate_ref",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "mandate_ref"
+      }
      }
     ]
    }
@@ -142,12 +142,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "currency",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "currency"
+      }
      }
     ]
    }
@@ -162,16 +162,16 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "country",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "country"
+      }
      },
      {
-      "in": "query",
       "name": "include_provider_type",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -193,12 +193,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -261,12 +261,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    },
@@ -279,12 +279,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -309,23 +309,23 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "item_code",
       "in": "path",
-      "schema": {
-       "type": "string"
-      },
       "required": true,
-      "name": "item_code"
-     },
-     {
-      "in": "query",
-      "name": "code",
       "schema": {
        "type": "string"
       }
      },
      {
+      "name": "code",
       "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
       "name": "customer",
+      "in": "query",
       "schema": {
        "type": "integer"
       }
@@ -353,12 +353,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "agency_code",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "agency_code"
+      }
      }
     ]
    }
@@ -373,20 +373,20 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "product_code",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "product_code"
+      }
      },
      {
+      "name": "agency_code",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "agency_code"
+      }
      }
     ]
    }
@@ -401,12 +401,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "biller_code",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "biller_code"
+      }
      }
     ]
    }
@@ -421,20 +421,20 @@
     "x-mcp-class": "money",
     "parameters": [
      {
+      "name": "item_code",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "item_code"
+      }
      },
      {
+      "name": "biller_code",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "biller_code"
+      }
      }
     ],
     "requestBody": {
@@ -502,8 +502,8 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "status",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -537,15 +537,15 @@
       }
      },
      {
-      "in": "query",
       "name": "reference",
+      "in": "query",
       "schema": {
        "type": "string"
       }
      },
      {
-      "in": "query",
       "name": "batch_reference",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -577,15 +577,15 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "from",
+      "in": "query",
       "schema": {
        "type": "string"
       }
      },
      {
-      "in": "query",
       "name": "to",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -603,16 +603,16 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "category",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "category"
+      }
      },
      {
-      "in": "query",
       "name": "country",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -630,16 +630,16 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "reference",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "reference"
+      }
      },
      {
-      "in": "query",
       "name": "verbose",
+      "in": "query",
       "schema": {
        "type": "integer"
       }
@@ -847,12 +847,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "bulk_id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "bulk_id"
+      }
      }
     ]
    }
@@ -867,12 +867,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "bulk_id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "bulk_id"
+      }
      }
     ]
    }
@@ -1033,12 +1033,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "batch_id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "batch_id"
+      }
      }
     ]
    }
@@ -1087,12 +1087,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "reference",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "reference"
+      }
      }
     ]
    }
@@ -1107,12 +1107,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "bin",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "bin"
+      }
      }
     ]
    }
@@ -1127,8 +1127,8 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "flw_ref",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -1141,16 +1141,16 @@
       }
      },
      {
-      "in": "query",
       "name": "from",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
       }
      },
      {
-      "in": "query",
       "name": "to",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
@@ -1169,12 +1169,12 @@
     "x-mcp-class": "money",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ],
     "requestBody": {
@@ -1210,7 +1210,9 @@
     "x-mcp-class": "money",
     "parameters": [
      {
+      "name": "type",
       "in": "query",
+      "required": true,
       "schema": {
        "type": "string",
        "enum": [
@@ -1234,9 +1236,7 @@
         "opay",
         "ussd"
        ]
-      },
-      "required": true,
-      "name": "type"
+      }
      }
     ],
     "requestBody": {
@@ -1828,12 +1828,12 @@
     "x-mcp-class": "money",
     "parameters": [
      {
+      "name": "flw_ref",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "flw_ref"
+      }
      }
     ],
     "requestBody": {
@@ -1863,12 +1863,12 @@
     "x-mcp-class": "money",
     "parameters": [
      {
+      "name": "flw_ref",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "flw_ref"
+      }
      }
     ],
     "requestBody": {
@@ -1898,12 +1898,12 @@
     "x-mcp-class": "money",
     "parameters": [
      {
+      "name": "flw_ref",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "flw_ref"
+      }
      }
     ]
    }
@@ -1972,12 +1972,12 @@
     "x-mcp-class": "identity",
     "parameters": [
      {
+      "name": "reference",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "reference"
+      }
      }
     ],
     "requestBody": {
@@ -2103,12 +2103,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    },
@@ -2121,12 +2121,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ],
     "requestBody": {
@@ -2159,12 +2159,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -2376,16 +2376,16 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "account_reference",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "account_reference"
+      }
      },
      {
-      "in": "query",
       "name": "include_limits",
+      "in": "query",
       "schema": {
        "type": "integer"
       }
@@ -2401,12 +2401,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "account_reference",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "account_reference"
+      }
      }
     ],
     "requestBody": {
@@ -2445,12 +2445,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "account_reference",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "account_reference"
+      }
      },
      {
       "name": "currency",
@@ -2472,16 +2472,16 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "account_reference",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "account_reference"
+      }
      },
      {
-      "in": "query",
       "name": "currency",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -2499,30 +2499,30 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "account_reference",
       "in": "path",
-      "schema": {
-       "type": "string"
-      },
       "required": true,
-      "name": "account_reference"
+      "schema": {
+       "type": "string"
+      }
      },
      {
-      "in": "query",
       "name": "from",
+      "in": "query",
       "schema": {
        "type": "string"
       }
      },
      {
-      "in": "query",
       "name": "to",
+      "in": "query",
       "schema": {
        "type": "string"
       }
      },
      {
-      "in": "query",
       "name": "currency",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -2547,16 +2547,16 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "from",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
       }
      },
      {
-      "in": "query",
       "name": "to",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
@@ -2575,12 +2575,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -2632,12 +2632,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "quote_id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "quote_id"
+      }
      }
     ]
    }
@@ -2652,23 +2652,23 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "subaccount_id",
+      "in": "query",
       "schema": {
        "type": "string"
       }
      },
      {
-      "in": "query",
       "name": "from",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
       }
      },
      {
-      "in": "query",
       "name": "to",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
@@ -2694,12 +2694,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -2728,8 +2728,8 @@
       }
      },
      {
-      "in": "query",
       "name": "bank_name",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -2804,12 +2804,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    },
@@ -2822,12 +2822,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ],
     "requestBody": {
@@ -2870,12 +2870,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -2965,12 +2965,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -2985,12 +2985,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -3051,12 +3051,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "token",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "token"
+      }
      }
     ],
     "requestBody": {
@@ -3098,8 +3098,8 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "country",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -3117,24 +3117,24 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "from",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
       }
      },
      {
-      "in": "query",
       "name": "to",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
       }
      },
      {
-      "in": "query",
       "name": "tx_ref",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -3176,15 +3176,15 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "amount",
+      "in": "query",
       "schema": {
        "type": "integer"
       }
      },
      {
-      "in": "query",
       "name": "currency",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -3202,8 +3202,8 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "tx_ref",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -3228,12 +3228,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -3248,12 +3248,12 @@
     "x-mcp-class": "money",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ],
     "requestBody": {
@@ -3289,12 +3289,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -3309,12 +3309,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ],
     "x-payment-confirmation": {
@@ -3353,31 +3353,31 @@
       }
      },
      {
-      "in": "query",
       "name": "from",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
       }
      },
      {
-      "in": "query",
       "name": "to",
+      "in": "query",
       "schema": {
        "type": "string",
        "format": "date"
       }
      },
      {
-      "in": "query",
       "name": "page_size",
+      "in": "query",
       "schema": {
        "type": "integer"
       }
      },
      {
-      "in": "query",
       "name": "include_rate",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -3387,8 +3387,8 @@
       }
      },
      {
-      "in": "query",
       "name": "include_debit_currency_amount",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -3398,8 +3398,8 @@
       }
      },
      {
-      "in": "query",
       "name": "include_date_completed",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -3409,8 +3409,8 @@
       }
      },
      {
-      "in": "query",
       "name": "include_provider_ref",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -3420,8 +3420,8 @@
       }
      },
      {
-      "in": "query",
       "name": "include_proof",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -3431,8 +3431,8 @@
       }
      },
      {
-      "in": "query",
       "name": "include_approver_info",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -3442,8 +3442,8 @@
       }
      },
      {
-      "in": "query",
       "name": "include_vat",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -3583,15 +3583,15 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "currency",
+      "in": "query",
       "schema": {
        "type": "string"
       }
      },
      {
-      "in": "query",
       "name": "amount",
+      "in": "query",
       "schema": {
        "type": "integer"
       }
@@ -3609,22 +3609,22 @@
     "x-mcp-class": "read",
     "parameters": [
      {
-      "in": "query",
       "name": "amount",
+      "in": "query",
       "schema": {
        "type": "integer"
       }
      },
      {
-      "in": "query",
       "name": "destination_currency",
+      "in": "query",
       "schema": {
        "type": "string"
       }
      },
      {
-      "in": "query",
       "name": "source_currency",
+      "in": "query",
       "schema": {
        "type": "string"
       }
@@ -3642,12 +3642,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -3662,12 +3662,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    },
@@ -3680,12 +3680,12 @@
     "x-mcp-class": "money",
     "parameters": [
      {
+      "name": "id",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "integer"
-      },
-      "required": true,
-      "name": "id"
+      }
      }
     ]
    }
@@ -3808,12 +3808,12 @@
     "x-mcp-class": "read",
     "parameters": [
      {
+      "name": "order_ref",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "order_ref"
+      }
      }
     ]
    },
@@ -3826,12 +3826,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "order_ref",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "order_ref"
+      }
      }
     ],
     "requestBody": {
@@ -3859,12 +3859,12 @@
     "x-mcp-class": "write",
     "parameters": [
      {
+      "name": "order_ref",
       "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
-      },
-      "required": true,
-      "name": "order_ref"
+      }
      }
     ],
     "requestBody": {
@@ -3929,22 +3929,22 @@
       }
      },
      {
-      "in": "query",
       "name": "payout_id",
+      "in": "query",
       "schema": {
        "type": "integer"
       }
      },
      {
-      "in": "query",
       "name": "payout_ref",
+      "in": "query",
       "schema": {
        "type": "string"
       }
      },
      {
-      "in": "query",
       "name": "include_payout_id",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
@@ -3954,8 +3954,8 @@
       }
      },
      {
-      "in": "query",
       "name": "include_transaction_type",
+      "in": "query",
       "schema": {
        "type": "integer",
        "enum": [
