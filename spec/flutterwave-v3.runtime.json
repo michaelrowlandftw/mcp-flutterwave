@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Flutterwave V3 (candidate, runtime build)",
-  "version": "0.1.0-candidate+20261209",
+  "version": "0.1.0-candidate+20261211",
   "description": "Request side of the candidate Flutterwave V3 spec, generated from measured Test Mode and production answers. Runtime build for the MCP server: structure only. Operations moving money are marked x-mcp-class: money."
  },
  "servers": [
@@ -3467,105 +3467,219 @@
       "application/json": {
        "schema": {
         "type": "object",
-        "properties": {
-         "account_bank": {
-          "type": "string"
-         },
-         "account_number": {
-          "type": "string"
-         },
-         "amount": {
-          "type": "integer"
-         },
-         "beneficiary_name": {
-          "type": "string"
-         },
-         "currency": {
-          "type": "string"
-         },
-         "debit_currency": {
-          "type": "string"
-         },
-         "destination_country": {
-          "type": "string"
-         },
-         "meta": {
-          "oneOf": [
-           {
-            "type": "array",
-            "items": {
-             "type": "object",
-             "properties": {
-              "AccountNumber": {
-               "type": "string"
-              },
-              "BankName": {
-               "type": "string"
-              },
-              "BeneficiaryAddress": {
-               "type": "string"
-              },
-              "BeneficiaryCountry": {
-               "type": "string"
-              },
-              "BeneficiaryName": {
-               "type": "string"
-              },
-              "City": {
-               "type": "string"
-              },
-              "PostalCode": {
-               "type": "string"
-              },
-              "RoutingNumber": {
-               "type": "string"
-              },
-              "StreetName": {
-               "type": "string"
-              },
-              "StreetNumber": {
-               "type": "string"
-              },
-              "SwiftCode": {
-               "type": "string"
+        "anyOf": [
+         {
+          "type": "object",
+          "x-transfer-kind": "local",
+          "properties": {
+           "account_bank": {
+            "type": "string"
+           },
+           "account_number": {
+            "type": "string"
+           },
+           "amount": {
+            "type": "integer"
+           },
+           "beneficiary_name": {
+            "type": "string"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "debit_currency": {
+            "type": "string"
+           },
+           "destination_country": {
+            "type": "string"
+           },
+           "meta": {
+            "oneOf": [
+             {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "AccountNumber": {
+                 "type": "string"
+                },
+                "BankName": {
+                 "type": "string"
+                },
+                "BeneficiaryAddress": {
+                 "type": "string"
+                },
+                "BeneficiaryCountry": {
+                 "type": "string"
+                },
+                "BeneficiaryName": {
+                 "type": "string"
+                },
+                "City": {
+                 "type": "string"
+                },
+                "PostalCode": {
+                 "type": "string"
+                },
+                "RoutingNumber": {
+                 "type": "string"
+                },
+                "StreetName": {
+                 "type": "string"
+                },
+                "StreetNumber": {
+                 "type": "string"
+                },
+                "SwiftCode": {
+                 "type": "string"
+                }
+               }
+              }
+             },
+             {
+              "type": "object",
+              "properties": {
+               "email": {
+                "type": "string"
+               },
+               "first_name": {
+                "type": "string"
+               },
+               "last_name": {
+                "type": "string"
+               },
+               "mobile_number": {
+                "type": "string"
+               },
+               "recipient_address": {
+                "type": "string"
+               }
               }
              }
-            }
+            ]
            },
-           {
-            "type": "object",
-            "properties": {
-             "email": {
-              "type": "string"
-             },
-             "first_name": {
-              "type": "string"
-             },
-             "last_name": {
-              "type": "string"
-             },
-             "mobile_number": {
-              "type": "string"
-             },
-             "recipient_address": {
-              "type": "string"
-             }
-            }
+           "narration": {
+            "type": "string"
+           },
+           "reference": {
+            "type": "string"
+           },
+           "callback_url": {
+            "type": "string"
            }
+          },
+          "required": [
+           "account_bank",
+           "account_number",
+           "amount"
           ]
          },
-         "narration": {
-          "type": "string"
-         },
-         "reference": {
-          "type": "string"
-         },
-         "callback_url": {
-          "type": "string"
+         {
+          "type": "object",
+          "x-transfer-kind": "international",
+          "properties": {
+           "account_bank": {
+            "type": "string"
+           },
+           "account_number": {
+            "type": "string"
+           },
+           "amount": {
+            "type": "integer"
+           },
+           "beneficiary_name": {
+            "type": "string"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "debit_currency": {
+            "type": "string"
+           },
+           "destination_country": {
+            "type": "string"
+           },
+           "meta": {
+            "oneOf": [
+             {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "AccountNumber": {
+                 "type": "string"
+                },
+                "BankName": {
+                 "type": "string"
+                },
+                "BeneficiaryAddress": {
+                 "type": "string"
+                },
+                "BeneficiaryCountry": {
+                 "type": "string"
+                },
+                "BeneficiaryName": {
+                 "type": "string"
+                },
+                "City": {
+                 "type": "string"
+                },
+                "PostalCode": {
+                 "type": "string"
+                },
+                "RoutingNumber": {
+                 "type": "string"
+                },
+                "StreetName": {
+                 "type": "string"
+                },
+                "StreetNumber": {
+                 "type": "string"
+                },
+                "SwiftCode": {
+                 "type": "string"
+                }
+               }
+              }
+             },
+             {
+              "type": "object",
+              "properties": {
+               "email": {
+                "type": "string"
+               },
+               "first_name": {
+                "type": "string"
+               },
+               "last_name": {
+                "type": "string"
+               },
+               "mobile_number": {
+                "type": "string"
+               },
+               "recipient_address": {
+                "type": "string"
+               }
+              }
+             }
+            ]
+           },
+           "narration": {
+            "type": "string"
+           },
+           "reference": {
+            "type": "string"
+           },
+           "callback_url": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "amount",
+           "currency",
+           "meta"
+          ]
          }
-        },
-        "required": [
-         "amount"
         ]
        }
       }
