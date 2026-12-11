@@ -109,6 +109,9 @@ function rawAmount(tool: string, args: Args): Raw {
   if (tool === 'move_money_flutterwave_api') {
     // The amount is in the request body; an operation with none (retry, void, bulk) is refused under a cap.
     const body = (args.body ?? {}) as Args;
+    // An FX quote (POST /v3/rfq) sets the size of the trade that executes it, so the cap applies to its quantity
+    // in the currency sold; the trade itself (initiateTrade) carries only the quote id and is refused under a cap.
+    if (args.operation_id === 'requestQuote') return { amount: body.quantity, currency: body.base_currency };
     return { amount: body.amount, currency: body.currency ?? body.debit_currency };
   }
   if (tool === 'pay_bill') {

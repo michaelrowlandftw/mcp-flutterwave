@@ -25,7 +25,7 @@ Decided with Flutterwave Security (review of DX-RFC-001, 2026-11-17; adopted 202
 | Bank account, mobile money, M-Pesa, USSD charges | ✅ | `initiateCharge` with `type` (for example `mobile_money_ghana`, `mpesa`, `ussd`) through `move_money_flutterwave_api` (v3); the result names the customer's redirect whichever field V3 used |
 | BVN | ✅ Restricted | `initiate_bvn_verification` asks for confirmation before a BVN is sent; `get_bvn_details` answers match / no-match only, with no identity data |
 | Every other v3 operation | ✅ Spec-driven (v3) | `list_flutterwave_operations` and `get_flutterwave_operation` find it; `read_flutterwave_api`, `write_flutterwave_api`, `move_money_flutterwave_api` and `send_identity_flutterwave_api` call it, with the same confirmation, caps and read-only rules. See [Spec-driven tools](#spec-driven-tools-v3) |
-| FX trades (`/trade`) | ❌ Not in v3 here | Not in the candidate spec, because it has not been measured yet. RFQ quotes (`requestQuote`) are |
+| FX trades (`/trade`) | ❌ Not in v3 here | Not measured yet: the test suite's monitor tries a Test Mode trade daily from 2026-12-12, and trades return with the first spec that has them measured. RFQ quotes (`requestQuote`) are offered; from the next runtime spec they are a money operation, capped on `quantity` |
 | Live mode | ⛔ Off until Security approves | The conditions are built in and checked at start-up: see [Live mode](#live-mode) and [docs/security.md](docs/security.md) |
 
 The two tokenised-charge rules (3D Secure on every charge by default; customer-not-present needs enablement) are Flutterwave's stated behaviour and are **still to be verified** with a Test Mode tokenised charge of a card saved from a 3DS checkout. Nothing here is assumed from the docs alone.
@@ -129,7 +129,7 @@ The server runs over stdio, one process per person, so the in-memory stores for 
 | `FLW_LIVE_APPROVED_CATEGORIES` | Live mode only: the money-moving categories approved for use |
 | `FLW_ENV_FILE=/path/to/file` | Loads credentials from that file. A `.env` in the working folder is **not** read, and safety switches in a file are ignored |
 | `FLW_REQUIRE_ELICITATION=true` | Blocks money-moving tools in AI clients that can't ask you to confirm directly (always on with live credentials) |
-| `FLW_MAX_AMOUNT`, `FLW_MAX_AMOUNT_<CURRENCY>` | Amount caps. With a cap set, calls whose amount or currency can't be read are refused, and so are tools that move money with no amount of their own (`retry_transfer`, `update_transfer`; in v3, a money operation whose body has no `amount`, such as a transfer retry) |
+| `FLW_MAX_AMOUNT`, `FLW_MAX_AMOUNT_<CURRENCY>` | Amount caps. With a cap set, calls whose amount or currency can't be read are refused, and so are tools that move money with no amount of their own (`retry_transfer`, `update_transfer`; in v3, a money operation whose body has no `amount`, such as a transfer retry or an FX trade). An FX quote (`requestQuote`) is a money operation capped on its `quantity` in `base_currency`, since it sets the trade's size |
 | `FLW_ALLOWED_URL_HOSTS=a.com,b.com` | Only these hosts are allowed in `callback_url` and `redirect_url` |
 | `FLW_TIMEOUT_MS` | API timeout (default 60 seconds); a timed-out create returns `unknown` |
 
