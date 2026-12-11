@@ -24,6 +24,8 @@ export type Schema = {
   anyOf?: Schema[];
   allOf?: Schema[];
   format?: string;
+  'x-transfer-kind'?: string;
+  'x-charge-type'?: string;
 };
 
 export type Param = { name: string; in: 'path' | 'query' | 'header' | 'cookie'; required?: boolean; schema?: Schema };
@@ -134,11 +136,35 @@ function checkEnum(where: string, schema: Schema | undefined, value: unknown): v
   }
 }
 
-/** Missing required body fields, at the top level, when the schema states them plainly (not a union). */
-function missingFields(schema: Schema | undefined, body: unknown): string[] {
-  if (!schema || schema.oneOf || schema.anyOf || !Array.isArray(schema.required)) return [];
+/** Missing required body fields, at the top level, for a plain schema. */
+function missingPlain(schema: Schema, body: unknown): string[] {
+  if (!Array.isArray(schema.required)) return [];
   if (!body || typeof body !== 'object' || Array.isArray(body)) return schema.required;
   return schema.required.filter((f) => (body as Record<string, unknown>)[f] === undefined);
+}
+
+/** A union branch's name for an error: the spec's kind markers, else its position. */
+function branchName(branch: Schema, i: number): string {
+  return branch['x-transfer-kind'] ?? branch['x-charge-type'] ?? `branch ${i + 1}`;
+}
+
+/**
+ * Why the body fails the schema's required fields, or undefined when it passes.
+ * A union (anyOf, oneOf) passes when one branch has all its required fields; a branch that
+ * states none accepts any body, as before. Otherwise every branch is named with what it lacks,
+ * so the caller can pick the kind they meant (the transfer body: local or international).
+ */
+function missingFields(schema: Schema | undefined, body: unknown): string | undefined {
+  if (!schema) return undefined;
+  const union = schema.anyOf ?? schema.oneOf;
+  if (!union) {
+    const missing = missingPlain(schema, body);
+    return missing.length ? `Missing required body fields: ${missing.join(', ')}.` : undefined;
+  }
+  const lacks = union.map((b) => missingPlain(b, body));
+  if (lacks.some((m) => m.length === 0)) return undefined;
+  const parts = union.map((b, i) => `${branchName(b, i)} needs ${lacks[i].join(', ')}`);
+  return `Missing required body fields for every kind of body: ${parts.join('; ')}.`;
 }
 
 /**
@@ -181,8 +207,8 @@ export function buildRequest(op: Operation, args: RequestArgs): { method: string
 
   if (args.body !== undefined && !op.body) throw new Error(`${op.operationId} takes no request body.`);
   if (op.bodyRequired && args.body === undefined) throw new Error(`${op.operationId} needs a request body.`);
-  const missing = missingFields(op.body, args.body);
-  if (args.body !== undefined && missing.length) throw new Error(`Missing required body fields: ${missing.join(', ')}.`);
+  const missing = args.body !== undefined ? missingFields(op.body, args.body) : undefined;
+  if (missing) throw new Error(missing);
 
   const qs = query.toString();
   return { method: op.method, url: `${API_BASE}${path}${qs ? `?${qs}` : ''}`, ...(args.body !== undefined ? { body: args.body } : {}) };

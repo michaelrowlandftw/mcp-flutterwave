@@ -5,9 +5,12 @@ on:
     types: [published]
   workflow_dispatch:
 
+# Registry and image name are repository variables, so an internal registry needs no
+# workflow edit (docs/release.md, "Publishing to an internal registry"). Unset: ghcr.io
+# and this repository's name, logged in with GITHUB_TOKEN, as before.
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  REGISTRY: ${{ vars.IMAGE_REGISTRY || 'ghcr.io' }}
+  IMAGE_NAME: ${{ vars.IMAGE_NAME || github.repository }}
 
 jobs:
   build-and-push:
@@ -22,12 +25,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Log in to GitHub Container Registry
+      - name: Log in to the container registry
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ env.REGISTRY == 'ghcr.io' && github.actor || vars.REGISTRY_USER }}
+          password: ${{ env.REGISTRY == 'ghcr.io' && secrets.GITHUB_TOKEN || secrets.REGISTRY_TOKEN }}
 
       - name: Extract metadata (tags, labels)
         id: meta
