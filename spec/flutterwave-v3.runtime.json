@@ -4111,5 +4111,113 @@
     ]
    }
   }
+ },
+ "x-status-lifecycle": {
+  "TransactionStatus": {
+   "pending": {
+    "stage": "initiated",
+    "final": false
+   },
+   "pending-capture": {
+    "stage": "initiated",
+    "final": false
+   },
+   "successful": {
+    "stage": "final",
+    "final": true
+   },
+   "failed": {
+    "stage": "final",
+    "final": true
+   },
+   "voided": {
+    "stage": "final",
+    "final": true
+   }
+  },
+  "RefundStatus": {
+   "completed": {
+    "stage": "initiated",
+    "final": false
+   },
+   "processing": {
+    "stage": "initiated",
+    "final": false
+   },
+   "pending": {
+    "stage": "initiated",
+    "final": false
+   },
+   "pending-bank-transfer": {
+    "stage": "in-progress",
+    "final": false
+   },
+   "pending-momo": {
+    "stage": "in-progress",
+    "final": false
+   },
+   "pending-mpgs": {
+    "stage": "in-progress",
+    "final": false
+   },
+   "completed-bank-transfer": {
+    "stage": "final",
+    "final": true
+   },
+   "completed-momo": {
+    "stage": "final",
+    "final": true
+   },
+   "completed-mpgs": {
+    "stage": "final",
+    "final": true
+   },
+   "completed-preauth": {
+    "stage": "final",
+    "final": true
+   },
+   "completed-offline": {
+    "stage": "final",
+    "final": true
+   },
+   "completedbanktransfer": {
+    "stage": "final",
+    "final": true
+   },
+   "completedmomo": {
+    "stage": "final",
+    "final": true
+   },
+   "completedmpgs": {
+    "stage": "final",
+    "final": true
+   },
+   "completedpreauth": {
+    "stage": "final",
+    "final": true
+   },
+   "completedoffline": {
+    "stage": "final",
+    "final": true
+   }
+  },
+  "TransferStatus": {
+   "NEW": {
+    "stage": "initiated",
+    "final": false
+   },
+   "PENDING": {
+    "stage": "in-progress",
+    "final": false
+   },
+   "SUCCESSFUL": {
+    "stage": "final",
+    "final": true
+   },
+   "FAILED": {
+    "stage": "final",
+    "final": true
+   }
+  }
  }
 }
