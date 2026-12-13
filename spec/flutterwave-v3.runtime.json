@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Flutterwave V3 (candidate, runtime build)",
-  "version": "0.1.0-candidate+20261211",
+  "version": "0.1.0-candidate+20261213",
   "description": "Request side of the candidate Flutterwave V3 spec, generated from measured Test Mode and production answers. Runtime build for the MCP server: structure only. Operations moving money are marked x-mcp-class: money."
  },
  "servers": [
@@ -2592,7 +2592,7 @@
     "tags": [
      "Transfers"
     ],
-    "x-mcp-class": "write",
+    "x-mcp-class": "money",
     "requestBody": {
      "required": true,
      "content": {
@@ -2607,7 +2607,7 @@
           "type": "string"
          },
          "quantity": {
-          "type": "string"
+          "type": "integer"
          },
          "reference": {
           "type": "string"
@@ -3100,6 +3100,36 @@
      {
       "name": "country",
       "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/trade": {
+   "post": {
+    "operationId": "initiateTrade",
+    "summary": "Initiate an FX trade",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "money"
+   }
+  },
+  "/v3/trade/{trade_id}": {
+   "get": {
+    "operationId": "getTrade",
+    "summary": "Get an FX trade",
+    "tags": [
+     "Transfers"
+    ],
+    "x-mcp-class": "read",
+    "parameters": [
+     {
+      "name": "trade_id",
+      "in": "path",
+      "required": true,
       "schema": {
        "type": "string"
       }
