@@ -124,8 +124,8 @@ On Windows, add a Web Credential with resource `mcp-flutterwave` and user name `
 | | |
 |---|---|
 | **Threat** | Goods are shipped or a wallet is credited on a pending, partial, wrong-currency or reversed payment |
-| **Controls** | `verify_payment` returns `safe_to_give_value` only when the status is successful, the amount is at least the amount expected, and the currency and reference match. `verify_payout` is safe only on a final `SUCCESSFUL` with no reversal. There are separate v3 and v4 status maps with exact matching, and anything unlisted is `unknown`, never success. Every result names its environment. Create and webhook tools point to the verify tools |
-| **Code** | `src/verify/statusMaps.ts`, `src/verify/environment.ts`, `src/tools/verify.ts`, `src/tools/policy.ts` (#9) |
+| **Controls** | `verify_payment` returns `safe_to_give_value` only when the status is successful, the amount is at least the amount expected, and the currency and reference match. `verify_payout` is safe only on a final `SUCCESSFUL` with no reversal. There are separate v3 and v4 status maps with exact matching, and anything unlisted is `unknown`, never success. v3 finality comes from the runtime spec's `x-status-lifecycle`; a final value with no outcome named in code stays `unknown`. Every result names its environment. Create and webhook tools point to the verify tools |
+| **Code** | `src/verify/statusMaps.ts`, `src/spec/runtimeSpec.ts` (`x-status-lifecycle`), `src/verify/environment.ts`, `src/tools/verify.ts`, `src/tools/policy.ts` (#9) |
 | **Tests** | `verify.test.ts`: every known value per version; `candidateSpecStatus.test.ts`: every candidate-spec enum value; 13 unknown values; one case per mismatch; reversal after success |
 | **Remains** | The v3 maps now cover every value in the candidate V3 spec's status enums (`michaelrowlandftw/flutterwave-v3-openapi` 0.1.0-candidate+20261122), built from measured Test Mode and production responses; `candidateSpecStatus.test.ts` replays them (RFC item 6.6). Enums stay open: an unlisted value is `unknown`. v4 values are still from the docs only |
 

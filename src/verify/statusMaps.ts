@@ -1,4 +1,5 @@
 import type { ApiVersion } from '../config/apiVersion.js';
+import { loadStatusLifecycle, type StatusLifecycle } from '../spec/runtimeSpec.js';
 
 export type NormalisedStatus = 'pending' | 'successful' | 'failed' | 'reversed' | 'unknown';
 export type StatusObject = 'collection' | 'order' | 'payout' | 'refund' | 'settlement';
@@ -6,44 +7,55 @@ export type StatusObject = 'collection' | 'order' | 'payout' | 'refund' | 'settl
 type StatusMap = Record<string, Exclude<NormalisedStatus, 'unknown'>>;
 
 /**
- * v3 values. The published v3 spec has no status enums. These come from the
- * candidate V3 spec (michaelrowlandftw/flutterwave-v3-openapi 0.1.0-candidate+20261122,
- * components TransactionStatus, TransferStatus, RefundStatus, SettlementStatus),
- * built from measured Test Mode and production responses, plus the docs' examples
- * and webhooks. src/__tests__/fixtures/candidate-v3-status-enums.json holds the
- * enums with their sources, and a test checks every value is mapped.
- * Matching is exact: v3 collections are lower case, v3 transfers upper case.
+ * v3 finality comes from the runtime spec (`x-status-lifecycle`, candidate `+20261213` and later), built
+ * from measured Test Mode and production answers: each listed value is initiated, in progress or final.
+ * A value that is not final maps to pending; a value the spec does not list maps to unknown (never final,
+ * never success). The spec says whether a status is final, not whether it paid, so V3_OUTCOME below names
+ * the outcome of each final value; a final value with no outcome there maps to unknown, and a test
+ * fails until it is named. Matching is exact: v3 collections are lower case, v3 transfers upper case.
  */
-const V3: Record<StatusObject, StatusMap> = {
-  // voided: measured in Test Mode (candidate spec); final and not paid.
-  collection: { successful: 'successful', pending: 'pending', failed: 'failed', voided: 'failed' },
+const V3_COMPONENT: Partial<Record<StatusObject, string>> = {
+  collection: 'TransactionStatus',
+  payout: 'TransferStatus',
+  refund: 'RefundStatus',
+};
+
+/** Outcome of each final v3 value. Refunds have no failed status (guide section 3): every final refund paid. */
+export const V3_OUTCOME: Partial<Record<StatusObject, (value: string) => 'successful' | 'failed' | undefined>> = {
+  collection: (v) => ({ successful: 'successful', failed: 'failed', voided: 'failed' } as const)[v as 'successful'],
+  payout: (v) => ({ SUCCESSFUL: 'successful', FAILED: 'failed' } as const)[v as 'SUCCESSFUL'],
+  refund: () => 'successful',
+};
+
+/** v3 values the spec does not have, kept by hand with their reason. */
+const V3_EXTRA: Record<StatusObject, StatusMap> = {
+  collection: {},
   order: {},
-  payout: {
-    NEW: 'pending',
-    PENDING: 'pending',
-    SUCCESSFUL: 'successful',
-    FAILED: 'failed',
-    // Not in the docs. A transfer can be reversed after it succeeded.
-    REVERSED: 'reversed',
-  },
-  refund: {
-    // Seen in sandbox and production responses and refund webhooks. GET /v3/refunds/{id}
-    // hyphenates (completed-bank-transfer); GET /v3/refunds does not (completedbanktransfer).
-    processing: 'pending',
-    'pending-bank-transfer': 'pending',
-    'pending-momo': 'pending',
-    completed: 'successful',
-    'completed-bank-transfer': 'successful',
-    completedbanktransfer: 'successful',
-    completedmomo: 'successful',
-    completedmpgs: 'successful',
-    completedoffline: 'successful',
-    completedpreauth: 'successful',
-    'completed-preauth': 'successful',
-    failed: 'failed',
-  },
+  // Not in the docs or the spec. A transfer can be reversed after it succeeded.
+  payout: { REVERSED: 'reversed' },
+  refund: {},
+  // Settlements have no lifecycle in the spec yet.
   settlement: { completed: 'successful', pending: 'pending' },
 };
+
+export function v3MapsFrom(lifecycle: StatusLifecycle): Record<StatusObject, StatusMap> {
+  const maps = {} as Record<StatusObject, StatusMap>;
+  for (const object of Object.keys(V3_EXTRA) as StatusObject[]) {
+    const map: StatusMap = {};
+    const component = V3_COMPONENT[object];
+    for (const [value, entry] of Object.entries(component ? lifecycle[component] ?? {} : {})) {
+      if (!entry.final) map[value] = 'pending';
+      else {
+        const outcome = V3_OUTCOME[object]?.(value);
+        if (outcome) map[value] = outcome; // a final value with no named outcome stays unknown
+      }
+    }
+    maps[object] = { ...map, ...V3_EXTRA[object] };
+  }
+  return maps;
+}
+
+const V3 = v3MapsFrom(loadStatusLifecycle());
 
 /** v4 values, from the documented "allowed values" (developer docs, 12 Nov 2026). */
 const V4: Record<StatusObject, StatusMap> = {

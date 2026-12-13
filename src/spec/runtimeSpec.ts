@@ -53,7 +53,17 @@ type RawOp = {
   'x-payment-confirmation'?: { role?: string; use_instead?: string[] };
 };
 
-type RawSpec = { info?: { version?: string }; servers?: { url: string }[]; paths: Record<string, Record<string, RawOp>> };
+/** One status value's place in its object's lifecycle (`x-status-lifecycle` in the runtime build). */
+export type LifecycleEntry = { stage: 'initiated' | 'in-progress' | 'final'; final: boolean };
+/** Status component (TransactionStatus, TransferStatus, RefundStatus) to its values. */
+export type StatusLifecycle = Record<string, Record<string, LifecycleEntry>>;
+
+type RawSpec = {
+  info?: { version?: string };
+  servers?: { url: string }[];
+  paths: Record<string, Record<string, RawOp>>;
+  'x-status-lifecycle'?: StatusLifecycle;
+};
 
 const SPEC_FILE = fileURLToPath(new URL('../../spec/flutterwave-v3.runtime.json', import.meta.url));
 export const API_BASE = 'https://api.flutterwave.com';
@@ -92,6 +102,35 @@ export function loadSpec(): { version?: string; ops: Map<string, Operation> } {
     for (const id of Object.keys(HANDLED_ELSEWHERE)) cached.ops.delete(id);
   }
   return cached;
+}
+
+/**
+ * The stage and finality of every status value the candidate spec lists (from `+20261213`). Each value is
+ * initiated, in progress or final; a value not listed is never final. Throws if the build has none, so an
+ * older runtime build fails at start rather than treating every status as unknown.
+ */
+export function parseStatusLifecycle(raw: { 'x-status-lifecycle'?: unknown }): StatusLifecycle {
+  const lc = raw['x-status-lifecycle'];
+  if (!lc || typeof lc !== 'object') {
+    throw new Error('The runtime spec has no x-status-lifecycle: replace spec/flutterwave-v3.runtime.json with a build from +20261213 or later.');
+  }
+  const out: StatusLifecycle = {};
+  for (const [component, values] of Object.entries(lc as Record<string, unknown>)) {
+    out[component] = {};
+    for (const [value, entry] of Object.entries((values ?? {}) as Record<string, Partial<LifecycleEntry>>)) {
+      const stage = entry?.stage;
+      if (stage !== 'initiated' && stage !== 'in-progress' && stage !== 'final') continue; // unreadable: left unlisted, so never final
+      out[component][value] = { stage, final: entry.final === true && stage === 'final' };
+    }
+  }
+  return out;
+}
+
+let lifecycleCache: StatusLifecycle | undefined;
+
+export function loadStatusLifecycle(): StatusLifecycle {
+  lifecycleCache ??= parseStatusLifecycle(JSON.parse(readFileSync(SPEC_FILE, 'utf8')) as RawSpec);
+  return lifecycleCache;
 }
 
 /**
