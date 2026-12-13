@@ -6,14 +6,18 @@ import { applyToolPolicy, registeredTools } from '../tools/policy.js';
 
 // Expected mappings, written out by hand so a change to the map must change the test too.
 const EXPECTED = {
+  // v3 finality from the runtime spec's x-status-lifecycle (+20261213); outcomes of final values by hand.
   v3: {
-    collection: { successful: 'successful', pending: 'pending', failed: 'failed', voided: 'failed' },
+    collection: { pending: 'pending', 'pending-capture': 'pending', successful: 'successful', failed: 'failed', voided: 'failed' },
     payout: { NEW: 'pending', PENDING: 'pending', SUCCESSFUL: 'successful', FAILED: 'failed', REVERSED: 'reversed' },
     refund: {
-      processing: 'pending', 'pending-bank-transfer': 'pending', 'pending-momo': 'pending',
-      completed: 'successful', 'completed-bank-transfer': 'successful', completedbanktransfer: 'successful',
-      completedmomo: 'successful', completedmpgs: 'successful', completedoffline: 'successful',
-      completedpreauth: 'successful', 'completed-preauth': 'successful', failed: 'failed',
+      // Plain completed is initiated, not paid (guide section 3).
+      completed: 'pending', processing: 'pending', pending: 'pending',
+      'pending-bank-transfer': 'pending', 'pending-momo': 'pending', 'pending-mpgs': 'pending',
+      'completed-bank-transfer': 'successful', 'completed-momo': 'successful', 'completed-mpgs': 'successful',
+      'completed-preauth': 'successful', 'completed-offline': 'successful',
+      completedbanktransfer: 'successful', completedmomo: 'successful', completedmpgs: 'successful',
+      completedpreauth: 'successful', completedoffline: 'successful',
     },
   },
   v4: {

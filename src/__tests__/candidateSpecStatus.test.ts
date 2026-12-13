@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { normaliseStatus, type StatusObject } from '../verify/statusMaps.js';
+import { normaliseStatus, v3MapsFrom, V3_OUTCOME, type StatusObject } from '../verify/statusMaps.js';
+import { loadStatusLifecycle, parseStatusLifecycle } from '../spec/runtimeSpec.js';
 
 /**
- * RFC DX-RFC-001 open item 6.6: status logic replayed against real values.
+ * RFC DX-RFC-001 open item 6.6: status logic replayed against real values. The fixture is the older
+ * enum list (+20261122); finality now comes from the runtime spec (second describe).
  * The fixture holds the status enums of the candidate V3 spec, which were built
  * from measured Test Mode and production responses (each value lists its source).
  */
@@ -36,5 +38,52 @@ describe('v3 status maps against the candidate spec enums', () => {
     // Open enums: a value the spec does not list is unknown, never success.
     expect(normaliseStatus('v3', 'collection', 'completed').normalised).toBe('unknown');
     expect(normaliseStatus('v3', 'payout', 'successful').normalised).toBe('unknown');
+  });
+
+  it('a plain completed refund is not paid; a completed-<method> refund is', () => {
+    expect(normaliseStatus('v3', 'refund', 'completed').normalised).toBe('pending');
+    expect(normaliseStatus('v3', 'refund', 'completed-momo').normalised).toBe('successful');
+    expect(normaliseStatus('v3', 'refund', 'error').normalised).toBe('unknown');
+    expect(normaliseStatus('v3', 'refund', 'failed').normalised).toBe('unknown');
+  });
+});
+
+describe('v3 finality from x-status-lifecycle in the runtime spec', () => {
+  const lifecycle = loadStatusLifecycle();
+  const COMPONENT: Record<string, StatusObject> = { TransactionStatus: 'collection', TransferStatus: 'payout', RefundStatus: 'refund' };
+
+  it('the runtime spec has a lifecycle for transactions, transfers and refunds', () => {
+    expect(Object.keys(lifecycle).sort()).toEqual(Object.keys(COMPONENT).sort());
+  });
+
+  for (const [component, object] of Object.entries(COMPONENT)) {
+    it(`${component}: non-final values are pending, final values have a named outcome`, () => {
+      for (const [value, entry] of Object.entries(lifecycle[component])) {
+        const got = normaliseStatus('v3', object, value).normalised;
+        if (entry.final) {
+          expect(V3_OUTCOME[object]?.(value), `${component} ${value} has no outcome`).toBeDefined();
+          expect(['successful', 'failed']).toContain(got);
+        } else {
+          expect(got).toBe('pending');
+        }
+      }
+    });
+  }
+
+  it('a final value with no named outcome stays unknown', () => {
+    const maps = v3MapsFrom({ TransferStatus: { REJECTED: { stage: 'final', final: true } } });
+    expect(maps.payout.REJECTED).toBeUndefined();
+  });
+
+  it('a value marked final at an earlier stage, or with an unreadable stage, is not final', () => {
+    const lc = parseStatusLifecycle({
+      'x-status-lifecycle': { TransactionStatus: { successful: { stage: 'in-progress', final: true }, odd: { stage: 'later', final: true } } },
+    });
+    expect(lc.TransactionStatus).toEqual({ successful: { stage: 'in-progress', final: false } });
+    expect(v3MapsFrom(lc).collection.successful).toBe('pending');
+  });
+
+  it('refuses a runtime build without x-status-lifecycle', () => {
+    expect(() => parseStatusLifecycle({})).toThrow(/x-status-lifecycle/);
   });
 });

@@ -181,6 +181,8 @@ When a call fails unexpectedly (a 5xx, an unclear outcome or a "maintenance" ans
 
 To update the spec, replace `spec/flutterwave-v3.runtime.json` with a newer runtime build; no code change is needed for new operations. A new money-moving operation is classed `money` in the build.
 
+Whether a v3 status is final comes from the same build: `x-status-lifecycle` gives each transaction, transfer and refund status a stage (initiated, in progress, final), and `verify_payment`, `verify_payout` and `verify_webhook` read it instead of a list kept here. A value that is not final is `pending`; a value the spec does not list is `unknown`, never final and never success. So a plain `completed` refund (initiated, not paid out) is `pending`, and only a `completed-<method>` refund is `successful`. The spec says a value is final, not whether it paid: `src/verify/statusMaps.ts` names the outcome of each final value, and a test fails when the spec adds a final value without one. The server refuses to start on a runtime build without `x-status-lifecycle` (before `+20261213`).
+
 The only hand-written v3 tools are the ones that add checks the spec can't express: `verify_payment`, `verify_payout`, `verify_webhook`, and the BVN tools `initiate_bvn_verification` and `get_bvn_details` (match / no-match only; the spec-driven tools refuse the BVN operations). The per-area v3 tools (checkout, charges, transfers, plans, virtual accounts, bills, FX, stablecoins) were removed on 2026-12-02 after the spec-driven tools passed their Test Mode contract tests. FX trades (`/trade`) are not in the candidate spec yet, so they are not offered.
 
 ## Flutterwave v4
