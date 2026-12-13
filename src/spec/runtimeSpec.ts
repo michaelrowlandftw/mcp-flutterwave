@@ -53,8 +53,20 @@ type RawOp = {
   'x-payment-confirmation'?: { role?: string; use_instead?: string[] };
 };
 
-/** One status value's place in its object's lifecycle (`x-status-lifecycle` in the runtime build). */
-export type LifecycleEntry = { stage: 'initiated' | 'in-progress' | 'final'; final: boolean };
+/** What a final status means for the money. */
+export type Outcome = 'paid' | 'not-paid' | 'reversed';
+/**
+ * One status value's place in its object's lifecycle (`x-status-lifecycle` in the runtime build). A final value
+ * carries its outcome and may list `after`, the final statuses it can still move to (SUCCESSFUL to REVERSED).
+ * `measured: false` marks a value listed from the guide and never seen in V3.
+ */
+export type LifecycleEntry = {
+  stage: 'initiated' | 'in-progress' | 'final';
+  final: boolean;
+  outcome?: Outcome;
+  after?: string[];
+  measured?: boolean;
+};
 /** Status component (TransactionStatus, TransferStatus, RefundStatus) to its values. */
 export type StatusLifecycle = Record<string, Record<string, LifecycleEntry>>;
 
@@ -105,8 +117,9 @@ export function loadSpec(): { version?: string; ops: Map<string, Operation> } {
 }
 
 /**
- * The stage and finality of every status value the candidate spec lists (from `+20261213`). Each value is
- * initiated, in progress or final; a value not listed is never final. Throws if the build has none, so an
+ * The stage, finality and outcome of every status value the candidate spec lists (from `+20261213`). Each value
+ * is initiated, in progress or final; a value not listed is never final; a final value without a readable outcome
+ * is kept without one, and the status maps treat it as unknown. Throws if the build has none, so an
  * older runtime build fails at start rather than treating every status as unknown.
  */
 export function parseStatusLifecycle(raw: { 'x-status-lifecycle'?: unknown }): StatusLifecycle {
@@ -120,7 +133,12 @@ export function parseStatusLifecycle(raw: { 'x-status-lifecycle'?: unknown }): S
     for (const [value, entry] of Object.entries((values ?? {}) as Record<string, Partial<LifecycleEntry>>)) {
       const stage = entry?.stage;
       if (stage !== 'initiated' && stage !== 'in-progress' && stage !== 'final') continue; // unreadable: left unlisted, so never final
-      out[component][value] = { stage, final: entry.final === true && stage === 'final' };
+      const final = entry.final === true && stage === 'final';
+      const e: LifecycleEntry = { stage, final };
+      if (final && (entry.outcome === 'paid' || entry.outcome === 'not-paid' || entry.outcome === 'reversed')) e.outcome = entry.outcome;
+      if (final && Array.isArray(entry.after)) e.after = entry.after.filter((a): a is string => typeof a === 'string');
+      if (entry.measured === false) e.measured = false;
+      out[component][value] = e;
     }
   }
   return out;
