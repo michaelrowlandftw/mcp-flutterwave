@@ -4124,15 +4124,18 @@
    },
    "successful": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "failed": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "not-paid"
    },
    "voided": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "not-paid"
    }
   },
   "RefundStatus": {
@@ -4162,43 +4165,53 @@
    },
    "completed-bank-transfer": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completed-momo": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completed-mpgs": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completed-preauth": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completed-offline": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completedbanktransfer": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completedmomo": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completedmpgs": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completedpreauth": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    },
    "completedoffline": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid"
    }
   },
   "TransferStatus": {
@@ -4212,11 +4225,22 @@
    },
    "SUCCESSFUL": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "paid",
+    "after": [
+     "REVERSED"
+    ]
    },
    "FAILED": {
     "stage": "final",
-    "final": true
+    "final": true,
+    "outcome": "not-paid"
+   },
+   "REVERSED": {
+    "stage": "final",
+    "final": true,
+    "outcome": "reversed",
+    "measured": false
    }
   }
  }
