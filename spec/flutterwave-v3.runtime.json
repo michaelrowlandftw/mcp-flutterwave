@@ -4242,6 +4242,18 @@
     "outcome": "reversed",
     "measured": false
    }
+  },
+  "SettlementStatus": {
+   "pending": {
+    "stage": "initiated",
+    "final": false,
+    "measured": false
+   },
+   "completed": {
+    "stage": "final",
+    "final": true,
+    "outcome": "paid"
+   }
   }
  }
 }
