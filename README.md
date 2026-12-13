@@ -268,7 +268,7 @@ npm install
 npm run build
 ```
 
-Use npm 11 or later to install from the lock file (`npx npm@11 ci`); npm 10 disagrees with the lock file about optional peer packages.
+Use npm 11.6.2, the version pinned in `package.json` (`packageManager`) and used by CI and the Dockerfile, to install from the lock file (`npx npm@11.6.2 ci`, or `corepack enable` once); npm 10 disagrees with the lock file about optional peer packages.
 
 ### Contract tests (sandbox)
 
