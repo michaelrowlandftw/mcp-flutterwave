@@ -50,9 +50,11 @@ describe('v3 status maps against the candidate spec enums', () => {
 
 describe('v3 finality from x-status-lifecycle in the runtime spec', () => {
   const lifecycle = loadStatusLifecycle();
-  const COMPONENT: Record<string, StatusObject> = { TransactionStatus: 'collection', TransferStatus: 'payout', RefundStatus: 'refund' };
+  const COMPONENT: Record<string, StatusObject> = {
+    TransactionStatus: 'collection', TransferStatus: 'payout', RefundStatus: 'refund', SettlementStatus: 'settlement',
+  };
 
-  it('the runtime spec has a lifecycle for transactions, transfers and refunds', () => {
+  it('the runtime spec has a lifecycle for transactions, transfers, refunds and settlements', () => {
     expect(Object.keys(lifecycle).sort()).toEqual(Object.keys(COMPONENT).sort());
   });
 
@@ -80,6 +82,13 @@ describe('v3 finality from x-status-lifecycle in the runtime spec', () => {
     expect(lifecycle.TransferStatus.REVERSED).toEqual({ stage: 'final', final: true, outcome: 'reversed', measured: false });
     expect(normaliseStatus('v3', 'payout', 'REVERSED').normalised).toBe('reversed');
     expect(normaliseStatus('v3', 'collection', 'voided').normalised).toBe('failed');
+  });
+
+  it('settlements come from the spec too: pending (docs only) then completed', () => {
+    expect(lifecycle.SettlementStatus.pending).toEqual({ stage: 'initiated', final: false, measured: false });
+    expect(normaliseStatus('v3', 'settlement', 'pending').normalised).toBe('pending');
+    expect(normaliseStatus('v3', 'settlement', 'completed').normalised).toBe('successful');
+    expect(normaliseStatus('v3', 'settlement', 'flagged').normalised).toBe('unknown');
   });
 
   it('drops an unreadable outcome and keeps the value unknown', () => {

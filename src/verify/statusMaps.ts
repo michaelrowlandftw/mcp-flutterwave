@@ -10,14 +10,15 @@ type StatusMap = Record<string, Exclude<NormalisedStatus, 'unknown'>>;
  * v3 statuses come from the runtime spec (`x-status-lifecycle`, candidate `+20261213` and later), built from
  * measured Test Mode and production answers: each listed value is initiated, in progress or final, and a final
  * value names its outcome (paid, not-paid, reversed). Not final maps to pending; a value the spec does not list,
- * or a final value without an outcome, maps to unknown (never final, never success). Nothing about v3 statuses is
- * kept here except settlements, which have no lifecycle in the spec yet. Matching is exact: v3 collections are
- * lower case, v3 transfers upper case.
+ * or a final value without an outcome, maps to unknown (never final, never success). No v3 status is kept here:
+ * transactions, transfers, refunds and settlements all come from the spec (v3 has no order object). Matching is
+ * exact: v3 collections are lower case, v3 transfers upper case.
  */
 const V3_COMPONENT: Partial<Record<StatusObject, string>> = {
   collection: 'TransactionStatus',
   payout: 'TransferStatus',
   refund: 'RefundStatus',
+  settlement: 'SettlementStatus',
 };
 
 const FROM_OUTCOME: Record<Outcome, Exclude<NormalisedStatus, 'unknown' | 'pending'>> = {
@@ -26,26 +27,16 @@ const FROM_OUTCOME: Record<Outcome, Exclude<NormalisedStatus, 'unknown' | 'pendi
   reversed: 'reversed',
 };
 
-/** v3 values the spec does not have yet, kept by hand with their reason. */
-const V3_EXTRA: Record<StatusObject, StatusMap> = {
-  collection: {},
-  order: {},
-  payout: {},
-  refund: {},
-  // Settlements have no lifecycle in the spec yet.
-  settlement: { completed: 'successful', pending: 'pending' },
-};
-
 export function v3MapsFrom(lifecycle: StatusLifecycle): Record<StatusObject, StatusMap> {
   const maps = {} as Record<StatusObject, StatusMap>;
-  for (const object of Object.keys(V3_EXTRA) as StatusObject[]) {
+  for (const object of ['collection', 'order', 'payout', 'refund', 'settlement'] as StatusObject[]) {
     const map: StatusMap = {};
     const component = V3_COMPONENT[object];
     for (const [value, entry] of Object.entries(component ? lifecycle[component] ?? {} : {})) {
       if (!entry.final) map[value] = 'pending';
       else if (entry.outcome) map[value] = FROM_OUTCOME[entry.outcome]; // a final value with no outcome stays unknown
     }
-    maps[object] = { ...map, ...V3_EXTRA[object] };
+    maps[object] = map;
   }
   return maps;
 }
