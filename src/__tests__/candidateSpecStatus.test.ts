@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { normaliseStatus, v3MapsFrom, V3_OUTCOME, type StatusObject } from '../verify/statusMaps.js';
+import { normaliseStatus, v3MapsFrom, type StatusObject } from '../verify/statusMaps.js';
 import { loadStatusLifecycle, parseStatusLifecycle } from '../spec/runtimeSpec.js';
 
 /**
@@ -61,8 +61,8 @@ describe('v3 finality from x-status-lifecycle in the runtime spec', () => {
       for (const [value, entry] of Object.entries(lifecycle[component])) {
         const got = normaliseStatus('v3', object, value).normalised;
         if (entry.final) {
-          expect(V3_OUTCOME[object]?.(value), `${component} ${value} has no outcome`).toBeDefined();
-          expect(['successful', 'failed']).toContain(got);
+          expect(entry.outcome, `${component} ${value} has no outcome`).toBeDefined();
+          expect(['successful', 'failed', 'reversed']).toContain(got);
         } else {
           expect(got).toBe('pending');
         }
@@ -70,9 +70,22 @@ describe('v3 finality from x-status-lifecycle in the runtime spec', () => {
     });
   }
 
-  it('a final value with no named outcome stays unknown', () => {
+  it('a final value with no outcome stays unknown', () => {
     const maps = v3MapsFrom({ TransferStatus: { REJECTED: { stage: 'final', final: true } } });
     expect(maps.payout.REJECTED).toBeUndefined();
+  });
+
+  it('outcomes come from the spec: SUCCESSFUL can still be REVERSED, which is not measured yet', () => {
+    expect(lifecycle.TransferStatus.SUCCESSFUL).toEqual({ stage: 'final', final: true, outcome: 'paid', after: ['REVERSED'] });
+    expect(lifecycle.TransferStatus.REVERSED).toEqual({ stage: 'final', final: true, outcome: 'reversed', measured: false });
+    expect(normaliseStatus('v3', 'payout', 'REVERSED').normalised).toBe('reversed');
+    expect(normaliseStatus('v3', 'collection', 'voided').normalised).toBe('failed');
+  });
+
+  it('drops an unreadable outcome and keeps the value unknown', () => {
+    const lc = parseStatusLifecycle({ 'x-status-lifecycle': { TransferStatus: { SUCCESSFUL: { stage: 'final', final: true, outcome: 'yes' } } } });
+    expect(lc.TransferStatus.SUCCESSFUL).toEqual({ stage: 'final', final: true });
+    expect(v3MapsFrom(lc).payout.SUCCESSFUL).toBeUndefined();
   });
 
   it('a value marked final at an earlier stage, or with an unreadable stage, is not final', () => {
