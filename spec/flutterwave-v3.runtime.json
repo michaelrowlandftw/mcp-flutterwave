@@ -4309,5 +4309,492 @@
     "pre_arbitration"
    ]
   }
+ },
+ "x-networks": {
+  "BF": {
+   "currency": "XOF",
+   "charge_type": "mobile_money_franco",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "Orange",
+     "names": [
+      {
+       "name": "ORANGEMONEY",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Mobicash",
+     "names": [
+      {
+       "name": "MOBICASH",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Moov",
+     "names": [
+      {
+       "name": "MOOV",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "BJ": {
+   "currency": "XOF",
+   "charge_type": "mobile_money_franco",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "MTN",
+     "names": [
+      {
+       "name": "MTN",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Moov",
+     "names": [
+      {
+       "name": "MOOV",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "CI": {
+   "currency": "XOF",
+   "charge_type": "mobile_money_franco",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": false,
+   "operators": [
+    {
+     "operator": "MTN",
+     "names": [
+      {
+       "name": "MTN",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Orange",
+     "names": [
+      {
+       "name": "ORANGE",
+       "state": "candidate"
+      },
+      {
+       "name": "ORANGEMONEY",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Moov",
+     "names": [
+      {
+       "name": "MOOV",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Wave",
+     "names": [
+      {
+       "name": "WAVE",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "CM": {
+   "currency": "XAF",
+   "charge_type": "mobile_money_franco",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "MTN",
+     "names": [
+      {
+       "name": "MTN",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Orange",
+     "names": [
+      {
+       "name": "ORANGEMONEY",
+       "state": "candidate"
+      },
+      {
+       "name": "ORANGE",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "GH": {
+   "currency": "GHS",
+   "charge_type": "mobile_money_ghana",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": false,
+   "operators": [
+    {
+     "operator": "MTN",
+     "names": [
+      {
+       "name": "MTN",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Telecel (formerly Vodafone)",
+     "names": [
+      {
+       "name": "TELECEL",
+       "state": "candidate"
+      },
+      {
+       "name": "VODAFONE",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "AT (formerly AirtelTigo)",
+     "names": [
+      {
+       "name": "AIRTELTIGO",
+       "state": "candidate"
+      },
+      {
+       "name": "TIGO",
+       "state": "candidate"
+      },
+      {
+       "name": "AT",
+       "state": "candidate"
+      },
+      {
+       "name": "AIRTEL",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "KE": {
+   "currency": "KES",
+   "charge_type": "mpesa",
+   "network_sent": false,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "Safaricom M-Pesa",
+     "names": [
+      {
+       "name": "MPESA",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "ML": {
+   "currency": "XOF",
+   "charge_type": "mobile_money_franco",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "Orange",
+     "names": [
+      {
+       "name": "ORANGEMONEY",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Moov",
+     "names": [
+      {
+       "name": "MOOV",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "RW": {
+   "currency": "RWF",
+   "charge_type": "mobile_money_rwanda",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "MTN",
+     "names": [
+      {
+       "name": "MTN",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Airtel",
+     "names": [
+      {
+       "name": "AIRTEL",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "MPS (not identified)",
+     "names": [
+      {
+       "name": "MPS",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "SN": {
+   "currency": "XOF",
+   "charge_type": "mobile_money_franco",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "Orange",
+     "names": [
+      {
+       "name": "ORANGEMONEY",
+       "state": "candidate"
+      },
+      {
+       "name": "ORANGE",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Wave",
+     "names": [
+      {
+       "name": "WAVE",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Free Money",
+     "names": [
+      {
+       "name": "FREEMONEY",
+       "state": "candidate"
+      },
+      {
+       "name": "FREE",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "E-Money (Expresso)",
+     "names": [
+      {
+       "name": "EMONEY",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "TG": {
+   "currency": "XOF",
+   "charge_type": "mobile_money_franco",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "Moov",
+     "names": [
+      {
+       "name": "MOOV",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "T-Money (Togocom)",
+     "names": [
+      {
+       "name": "TMONEY",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "TZ": {
+   "currency": "TZS",
+   "charge_type": "mobile_money_tanzania",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "Airtel",
+     "names": [
+      {
+       "name": "AIRTEL",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Yas (formerly Tigo)",
+     "names": [
+      {
+       "name": "TIGO",
+       "state": "candidate"
+      },
+      {
+       "name": "YAS",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Halotel",
+     "names": [
+      {
+       "name": "HALOPESA",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Vodacom M-Pesa",
+     "names": [
+      {
+       "name": "VODACOM",
+       "state": "candidate"
+      },
+      {
+       "name": "MPESA",
+       "state": "candidate"
+      },
+      {
+       "name": "VODAFONE",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "UG": {
+   "currency": "UGX",
+   "charge_type": "mobile_money_uganda",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "MTN",
+     "names": [
+      {
+       "name": "MTN",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Airtel",
+     "names": [
+      {
+       "name": "AIRTEL",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  },
+  "ZM": {
+   "currency": "ZMW",
+   "charge_type": "mobile_money_zambia",
+   "network_sent": true,
+   "enum": [],
+   "unknown_refused": null,
+   "operators": [
+    {
+     "operator": "MTN",
+     "names": [
+      {
+       "name": "MTN",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Airtel",
+     "names": [
+      {
+       "name": "AIRTEL",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "Zamtel",
+     "names": [
+      {
+       "name": "ZAMTEL",
+       "state": "candidate"
+      }
+     ]
+    },
+    {
+     "operator": "MPS (not identified)",
+     "names": [
+      {
+       "name": "MPS",
+       "state": "candidate"
+      }
+     ]
+    }
+   ]
+  }
  }
 }

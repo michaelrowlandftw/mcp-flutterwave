@@ -75,7 +75,23 @@ type RawSpec = {
   servers?: { url: string }[];
   paths: Record<string, Record<string, RawOp>>;
   'x-status-lifecycle'?: StatusLifecycle;
+  'x-networks'?: unknown;
 };
+
+/**
+ * The mobile money network names per country (`x-networks` in the runtime build, from 2026-12-14), derived from
+ * measurements like the status lifecycles. V3 itself does not check the name: it accepts an unknown one and starts
+ * a payment with it, so this server checks it. `state` is `paid` once a production payment sent with the name
+ * completed, otherwise `candidate`.
+ */
+export type NetworkName = { name: string; state: 'paid' | 'candidate' };
+export type CountryNetworks = {
+  currency?: string;
+  chargeType?: string;
+  networkSent: boolean;
+  operators: { operator: string; names: NetworkName[] }[];
+};
+export type Networks = Record<string, CountryNetworks>;
 
 const SPEC_FILE = fileURLToPath(new URL('../../spec/flutterwave-v3.runtime.json', import.meta.url));
 export const API_BASE = 'https://api.flutterwave.com';
@@ -149,6 +165,75 @@ let lifecycleCache: StatusLifecycle | undefined;
 export function loadStatusLifecycle(): StatusLifecycle {
   lifecycleCache ??= parseStatusLifecycle(JSON.parse(readFileSync(SPEC_FILE, 'utf8')) as RawSpec);
   return lifecycleCache;
+}
+
+/** Reads `x-networks`; an unreadable entry is left out, and a build without it gives {} (no check). */
+export function parseNetworks(raw: { 'x-networks'?: unknown }): Networks {
+  const out: Networks = {};
+  const nets = raw['x-networks'];
+  if (!nets || typeof nets !== 'object') return out;
+  for (const [country, e] of Object.entries(nets as Record<string, any>)) {
+    if (!e || typeof e !== 'object' || !Array.isArray(e.operators)) continue;
+    out[country] = {
+      currency: typeof e.currency === 'string' ? e.currency : undefined,
+      chargeType: typeof e.charge_type === 'string' ? e.charge_type : undefined,
+      networkSent: e.network_sent !== false,
+      operators: e.operators
+        .filter((g: any) => g && typeof g.operator === 'string' && Array.isArray(g.names))
+        .map((g: any) => ({
+          operator: g.operator,
+          names: g.names
+            .filter((n: any) => n && typeof n.name === 'string')
+            .map((n: any) => ({ name: n.name, state: n.state === 'paid' ? 'paid' : 'candidate' })),
+        })),
+    };
+  }
+  return out;
+}
+
+let networksCache: Networks | undefined;
+
+export function loadNetworks(): Networks {
+  networksCache ??= parseNetworks(JSON.parse(readFileSync(SPEC_FILE, 'utf8')) as RawSpec);
+  return networksCache;
+}
+
+/**
+ * Why a mobile money charge's `network` is refused, or undefined. The countries are those whose charge type is the
+ * request's `type`, narrowed by `country`, then by `currency`. A name no source gives for them is refused; so is a
+ * candidate name once its operator has a name a production payment completed with (send that one instead).
+ */
+export function networkProblem(networks: Networks, type: unknown, body: unknown): string | undefined {
+  if (typeof type !== 'string' || !body || typeof body !== 'object') return undefined;
+  const b = body as Record<string, unknown>;
+  let countries = Object.entries(networks).filter(([, e]) => e.chargeType === type && e.networkSent);
+  if (!countries.length) return undefined;
+  const country = typeof b.country === 'string' ? b.country.toUpperCase() : '';
+  const currency = typeof b.currency === 'string' ? b.currency.toUpperCase() : '';
+  if (country) countries = countries.filter(([c]) => c === country);
+  else if (currency) countries = countries.filter(([, e]) => (e.currency ?? '').toUpperCase() === currency);
+  if (!countries.length) return undefined; // a country or currency the spec has no network list for
+  const where = countries.map(([c]) => c).join(', ');
+  const listing = countries
+    .map(([c, e]) => `${c}: ${e.operators.map((g) => `${g.operator} (${g.names.map((n) => n.name + (n.state === 'paid' ? ', paid' : '')).join(', ')})`).join('; ')}`)
+    .join('. ');
+  const sent = b.network;
+  if (sent === undefined || sent === null || sent === '') {
+    return `Mobile money needs "network". Names for ${where}: ${listing}.`;
+  }
+  const name = String(sent).toUpperCase();
+  for (const [, e] of countries) {
+    for (const g of e.operators) {
+      const hit = g.names.find((n) => n.name.toUpperCase() === name);
+      if (!hit) continue;
+      const paid = g.names.filter((n) => n.state === 'paid').map((n) => n.name);
+      if (hit.state !== 'paid' && paid.length) {
+        return `Network "${String(sent)}" has not completed a payment for ${g.operator}, and ${paid.join(', ')} has: send that name.`;
+      }
+      return undefined;
+    }
+  }
+  return `Network "${String(sent)}" is not a known name for ${where}. Flutterwave accepts any name and starts a payment with it, so it is refused here. Names: ${listing}.`;
 }
 
 /**
@@ -266,6 +351,10 @@ export function buildRequest(op: Operation, args: RequestArgs): { method: string
   if (op.bodyRequired && args.body === undefined) throw new Error(`${op.operationId} needs a request body.`);
   const missing = args.body !== undefined ? missingFields(op.body, args.body) : undefined;
   if (missing) throw new Error(missing);
+  if (op.method === 'POST' && op.path === '/v3/charges') {
+    const bad = networkProblem(loadNetworks(), args.query?.type, args.body);
+    if (bad) throw new Error(bad);
+  }
 
   const qs = query.toString();
   return { method: op.method, url: `${API_BASE}${path}${qs ? `?${qs}` : ''}`, ...(args.body !== undefined ? { body: args.body } : {}) };
