@@ -79,7 +79,7 @@ describe('buildRequest', () => {
 
   it('leaves the charge union as it was: some charge types state no required fields', () => {
     const charge = operation('initiateCharge');
-    expect(buildRequest(charge, { query: { type: 'mobile_money_ghana' }, body: {} }).method).toBe('POST');
+    expect(buildRequest(charge, { query: { type: 'mobile_money_ghana' }, body: { network: 'MTN' } }).method).toBe('POST');
   });
 
   it('refuses raw card data anywhere in the body', () => {
