@@ -55,7 +55,8 @@ describe('v3 finality from x-status-lifecycle in the runtime spec', () => {
   };
 
   it('the runtime spec has a lifecycle for transactions, transfers, refunds and settlements', () => {
-    expect(Object.keys(lifecycle).sort()).toEqual(Object.keys(COMPONENT).sort());
+    // The spec may carry lifecycles for objects no tool returns (ChargebackStatus, from the docs only).
+    expect(Object.keys(lifecycle)).toEqual(expect.arrayContaining(Object.keys(COMPONENT)));
   });
 
   for (const [component, object] of Object.entries(COMPONENT)) {

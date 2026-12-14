@@ -4254,6 +4254,60 @@
     "final": true,
     "outcome": "paid"
    }
+  },
+  "ChargebackStatus": {
+   "initiated": {
+    "stage": "initiated",
+    "final": false,
+    "measured": false
+   },
+   "pending": {
+    "stage": "initiated",
+    "final": false,
+    "measured": false
+   },
+   "declined": {
+    "stage": "in-progress",
+    "final": false,
+    "measured": false
+   },
+   "accepted": {
+    "stage": "final",
+    "final": true,
+    "outcome": "paid",
+    "measured": false
+   },
+   "lost": {
+    "stage": "final",
+    "final": true,
+    "outcome": "paid",
+    "measured": false
+   },
+   "won": {
+    "stage": "final",
+    "final": true,
+    "outcome": "not-paid",
+    "after": [
+     "reversed"
+    ],
+    "measured": false
+   },
+   "reversed": {
+    "stage": "final",
+    "final": true,
+    "outcome": "reversed",
+    "measured": false
+   }
+  }
+ },
+ "x-status-phases": {
+  "ChargebackStatus": {
+   "field": "stage",
+   "order": [
+    "new",
+    "second",
+    "pre_arbitration"
+   ]
   }
  }
 }
