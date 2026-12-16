@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Flutterwave V3 (candidate, runtime build)",
-  "version": "0.1.0-candidate+20261214",
+  "version": "0.1.0-candidate+20261216",
   "description": "Request side of the candidate Flutterwave V3 spec, generated from measured Test Mode and production answers. Runtime build for the MCP server: structure only. Operations moving money are marked x-mcp-class: money."
  },
  "servers": [
@@ -4458,7 +4458,9 @@
    "currency": "GHS",
    "charge_type": "mobile_money_ghana",
    "network_sent": true,
-   "enum": [],
+   "enum": [
+    "MTN"
+   ],
    "unknown_refused": false,
    "operators": [
     {
@@ -4466,7 +4468,7 @@
      "names": [
       {
        "name": "MTN",
-       "state": "candidate"
+       "state": "paid"
       }
      ]
     },
