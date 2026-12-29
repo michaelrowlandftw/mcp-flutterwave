@@ -212,6 +212,34 @@ describe('transfers', () => {
     ).rejects.toThrow('Flutterwave v4 retry transfer request failed: 404');
   });
 
+  it.each([
+    ['a 503', () => Promise.resolve(new Response('upstream', { status: 503 }))],
+    ['a timeout', () => Promise.reject(new Error('The operation was aborted due to timeout'))],
+    ['a 200 with no record ID', () => Promise.resolve(new Response('{"status":"success","data":{}}', { status: 200 }))],
+  ])('reports a retry that ends in %s as unknown and sends it once', async (_name, answer) => {
+    mockFlwV4Fetch.mockReset();
+    mockFlwV4Fetch.mockImplementation(answer);
+    const { handleRetryTransfer } = await import('../../tools/v4/register.js');
+    const result = await handleRetryTransfer({ id: 'trf_1', action: 'duplicate', reference: 'dup-ref-1' });
+    expect('isError' in result).toBe(false);
+    const out = JSON.parse(result.content[0]!.text);
+    expect(out.status).toBe('unknown');
+    expect(out.next_step).toContain('Do not call this create tool again');
+    expect(out.next_step).toContain('get_transfer for trf_1');
+    expect(out.next_step).toContain('dup-ref-1');
+    expect(mockFlwV4Fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not use the reference as a retry's idempotency key", async () => {
+    // createTransfer's key is the reference, so the same key here could replay the original payout's answer
+    const { retryTransfer } = await import('../../tools/v4/retryTransfer.js');
+    await retryTransfer({ id: 'trf_1', action: 'retry', reference: 'trf-ref-1' });
+    const [, init] = mockFlwV4Fetch.mock.calls[0] as [string, RequestInit];
+    const key = (init.headers as Record<string, string>)['X-Idempotency-Key'];
+    expect(key).toBeTruthy();
+    expect(key).not.toBe('trf-ref-1');
+  });
+
   it('returns isError when retrying a transfer fails', async () => {
     mockFlwV4Fetch.mockResolvedValueOnce(new Response('nope', { status: 404 }));
     const { handleRetryTransfer } = await import('../../tools/v4/register.js');

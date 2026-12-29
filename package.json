@@ -45,8 +45,7 @@
     "openapi-typescript": "^7.6.1",
     "orval": "^8.36.0",
     "typescript": "^5.8.2",
-    "vitest": "^4.1.9",
-    "zod-to-json-schema": "^3.24.6"
+    "vitest": "^4.1.9"
   },
   "overrides": {
     "undici": ">=7.29.0",

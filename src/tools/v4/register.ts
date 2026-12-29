@@ -1,262 +1,67 @@
 import { server } from '../../server.js';
-import {
-  createCustomer,
-  CreateCustomerSchema,
-  type CreateCustomerArgs,
-} from './createCustomer.js';
-import {
-  createCharge,
-  CreateChargeSchema,
-  type CreateChargeArgs,
-} from './createCharge.js';
-import {
-  getCharge,
-  GetChargeSchema,
-  type GetChargeArgs,
-} from './getCharge.js';
-import {
-  createRefund,
-  CreateRefundSchema,
-  type CreateRefundArgs,
-} from './createRefund.js';
-import {
-  getCustomer,
-  GetCustomerSchema,
-  type GetCustomerArgs,
-} from './getCustomer.js';
-import {
-  getRefund,
-  GetRefundSchema,
-  type GetRefundArgs,
-} from './getRefund.js';
-import {
-  getPaymentMethod,
-  GetPaymentMethodSchema,
-  type GetPaymentMethodArgs,
-} from './getPaymentMethod.js';
-import {
-  listCustomers,
-  ListCustomersSchema,
-  type ListCustomersArgs,
-} from './listCustomers.js';
-import {
-  searchCustomers,
-  SearchCustomersSchema,
-  type SearchCustomersArgs,
-} from './searchCustomers.js';
-import {
-  updateCustomer,
-  UpdateCustomerSchema,
-  type UpdateCustomerArgs,
-} from './updateCustomer.js';
-import {
-  listCharges,
-  ListChargesSchema,
-  type ListChargesArgs,
-} from './listCharges.js';
-import {
-  updateCharge,
-  UpdateChargeSchema,
-  type UpdateChargeArgs,
-} from './updateCharge.js';
-import {
-  listRefunds,
-  ListRefundsSchema,
-  type ListRefundsArgs,
-} from './listRefunds.js';
-import {
-  listPaymentMethods,
-  ListPaymentMethodsSchema,
-  type ListPaymentMethodsArgs,
-} from './listPaymentMethods.js';
-import { getFees, GetFeesSchema, type GetFeesArgs } from './getFees.js';
-import { getBanks, GetBanksSchema, type GetBanksArgs } from './getBanks.js';
-import {
-  getMobileNetworks,
-  GetMobileNetworksSchema,
-  type GetMobileNetworksArgs,
-} from './getMobileNetworks.js';
-import {
-  getWalletBalance,
-  GetWalletBalanceSchema,
-  type GetWalletBalanceArgs,
-} from './getWalletBalance.js';
-import {
-  listWalletBalances,
-  ListWalletBalancesSchema,
-  type ListWalletBalancesArgs,
-} from './listWalletBalances.js';
-import {
-  getWalletStatement,
-  GetWalletStatementSchema,
-  type GetWalletStatementArgs,
-} from './getWalletStatement.js';
-import {
-  resolveWalletAccount,
-  ResolveWalletAccountSchema,
-  type ResolveWalletAccountArgs,
-} from './resolveWalletAccount.js';
-import {
-  listSettlements,
-  ListSettlementsSchema,
-  type ListSettlementsArgs,
-} from './listSettlements.js';
-import {
-  getSettlement,
-  GetSettlementSchema,
-  type GetSettlementArgs,
-} from './getSettlement.js';
-import {
-  listChargebacks,
-  ListChargebacksSchema,
-  type ListChargebacksArgs,
-} from './listChargebacks.js';
-import {
-  getChargeback,
-  GetChargebackSchema,
-  type GetChargebackArgs,
-} from './getChargeback.js';
-import {
-  createChargeback,
-  CreateChargebackSchema,
-  type CreateChargebackArgs,
-} from './createChargeback.js';
-import {
-  updateChargeback,
-  UpdateChargebackSchema,
-  type UpdateChargebackArgs,
-} from './updateChargeback.js';
-import {
-  createOrder,
-  CreateOrderSchema,
-  type CreateOrderArgs,
-} from './createOrder.js';
-import { getOrder, GetOrderSchema, type GetOrderArgs } from './getOrder.js';
-import {
-  createVirtualAccount,
-  CreateVirtualAccountSchema,
-  type CreateVirtualAccountArgs,
-} from './createVirtualAccount.js';
-import {
-  getVirtualAccount,
-  GetVirtualAccountSchema,
-  type GetVirtualAccountArgs,
-} from './getVirtualAccount.js';
-import {
-  quoteTransferRate,
-  QuoteTransferRateSchema,
-  type QuoteTransferRateArgs,
-} from './quoteTransferRate.js';
-import {
-  getTransferRate,
-  GetTransferRateSchema,
-  type GetTransferRateArgs,
-} from './getTransferRate.js';
+import { createCustomer, CreateCustomerSchema } from './createCustomer.js';
+import { createCharge, CreateChargeSchema } from './createCharge.js';
+import { getCharge, GetChargeSchema } from './getCharge.js';
+import { createRefund, CreateRefundSchema } from './createRefund.js';
+import { getCustomer, GetCustomerSchema } from './getCustomer.js';
+import { getRefund, GetRefundSchema } from './getRefund.js';
+import { getPaymentMethod, GetPaymentMethodSchema } from './getPaymentMethod.js';
+import { listCustomers, ListCustomersSchema } from './listCustomers.js';
+import { searchCustomers, SearchCustomersSchema } from './searchCustomers.js';
+import { updateCustomer, UpdateCustomerSchema } from './updateCustomer.js';
+import { listCharges, ListChargesSchema } from './listCharges.js';
+import { updateCharge, UpdateChargeSchema } from './updateCharge.js';
+import { listRefunds, ListRefundsSchema } from './listRefunds.js';
+import { listPaymentMethods, ListPaymentMethodsSchema } from './listPaymentMethods.js';
+import { getFees, GetFeesSchema } from './getFees.js';
+import { getBanks, GetBanksSchema } from './getBanks.js';
+import { getMobileNetworks, GetMobileNetworksSchema } from './getMobileNetworks.js';
+import { getWalletBalance, GetWalletBalanceSchema } from './getWalletBalance.js';
+import { listWalletBalances, ListWalletBalancesSchema } from './listWalletBalances.js';
+import { getWalletStatement, GetWalletStatementSchema } from './getWalletStatement.js';
+import { resolveWalletAccount, ResolveWalletAccountSchema } from './resolveWalletAccount.js';
+import { listSettlements, ListSettlementsSchema } from './listSettlements.js';
+import { getSettlement, GetSettlementSchema } from './getSettlement.js';
+import { listChargebacks, ListChargebacksSchema } from './listChargebacks.js';
+import { getChargeback, GetChargebackSchema } from './getChargeback.js';
+import { createChargeback, CreateChargebackSchema } from './createChargeback.js';
+import { updateChargeback, UpdateChargebackSchema } from './updateChargeback.js';
+import { createOrder, CreateOrderSchema } from './createOrder.js';
+import { getOrder, GetOrderSchema } from './getOrder.js';
+import { createVirtualAccount, CreateVirtualAccountSchema } from './createVirtualAccount.js';
+import { getVirtualAccount, GetVirtualAccountSchema } from './getVirtualAccount.js';
+import { quoteTransferRate, QuoteTransferRateSchema } from './quoteTransferRate.js';
+import { getTransferRate, GetTransferRateSchema } from './getTransferRate.js';
 import {
   createOrchestratorTransfer,
   CreateOrchestratorTransferSchema,
-  type CreateOrchestratorTransferArgs,
 } from './createOrchestratorTransfer.js';
-import {
-  resendWebhook,
-  ResendWebhookSchema,
-  type ResendWebhookArgs,
-} from './resendWebhook.js';
-import {
-  getBankBranches,
-  GetBankBranchesSchema,
-  type GetBankBranchesArgs,
-} from './getBankBranches.js';
-import {
-  resolveBankAccount,
-  ResolveBankAccountSchema,
-  type ResolveBankAccountArgs,
-} from './resolveBankAccount.js';
-import {
-  listOrders,
-  ListOrdersSchema,
-  type ListOrdersArgs,
-} from './listOrders.js';
-import {
-  updateOrder,
-  UpdateOrderSchema,
-  type UpdateOrderArgs,
-} from './updateOrder.js';
-import {
-  listVirtualAccounts,
-  ListVirtualAccountsSchema,
-  type ListVirtualAccountsArgs,
-} from './listVirtualAccounts.js';
-import {
-  updateVirtualAccount,
-  UpdateVirtualAccountSchema,
-  type UpdateVirtualAccountArgs,
-} from './updateVirtualAccount.js';
-import {
-  listTransferRecipients,
-  ListTransferRecipientsSchema,
-  type ListTransferRecipientsArgs,
-} from './listTransferRecipients.js';
+import { resendWebhook, ResendWebhookSchema } from './resendWebhook.js';
+import { getBankBranches, GetBankBranchesSchema } from './getBankBranches.js';
+import { resolveBankAccount, ResolveBankAccountSchema } from './resolveBankAccount.js';
+import { listOrders, ListOrdersSchema } from './listOrders.js';
+import { updateOrder, UpdateOrderSchema } from './updateOrder.js';
+import { listVirtualAccounts, ListVirtualAccountsSchema } from './listVirtualAccounts.js';
+import { updateVirtualAccount, UpdateVirtualAccountSchema } from './updateVirtualAccount.js';
+import { listTransferRecipients, ListTransferRecipientsSchema } from './listTransferRecipients.js';
 import {
   createTransferRecipient,
   CreateTransferRecipientSchema,
-  type CreateTransferRecipientArgs,
 } from './createTransferRecipient.js';
-import {
-  getTransferRecipient,
-  GetTransferRecipientSchema,
-  type GetTransferRecipientArgs,
-} from './getTransferRecipient.js';
+import { getTransferRecipient, GetTransferRecipientSchema } from './getTransferRecipient.js';
 import {
   deleteTransferRecipient,
   DeleteTransferRecipientSchema,
-  type DeleteTransferRecipientArgs,
 } from './deleteTransferRecipient.js';
-import {
-  listTransferSenders,
-  ListTransferSendersSchema,
-  type ListTransferSendersArgs,
-} from './listTransferSenders.js';
-import {
-  createTransferSender,
-  CreateTransferSenderSchema,
-  type CreateTransferSenderArgs,
-} from './createTransferSender.js';
-import {
-  getTransferSender,
-  GetTransferSenderSchema,
-  type GetTransferSenderArgs,
-} from './getTransferSender.js';
-import {
-  deleteTransferSender,
-  DeleteTransferSenderSchema,
-  type DeleteTransferSenderArgs,
-} from './deleteTransferSender.js';
-import {
-  createTransfer,
-  CreateTransferSchema,
-  type CreateTransferArgs,
-} from './createTransfer.js';
-import {
-  getTransfer,
-  GetTransferSchema,
-  type GetTransferArgs,
-} from './getTransfer.js';
-import {
-  listTransfers,
-  ListTransfersSchema,
-  type ListTransfersArgs,
-} from './listTransfers.js';
-import {
-  updateTransfer,
-  UpdateTransferSchema,
-  type UpdateTransferArgs,
-} from './updateTransfer.js';
-import {
-  retryTransfer,
-  RetryTransferSchema,
-  type RetryTransferArgs,
-} from './retryTransfer.js';
+import { listTransferSenders, ListTransferSendersSchema } from './listTransferSenders.js';
+import { createTransferSender, CreateTransferSenderSchema } from './createTransferSender.js';
+import { getTransferSender, GetTransferSenderSchema } from './getTransferSender.js';
+import { deleteTransferSender, DeleteTransferSenderSchema } from './deleteTransferSender.js';
+import { createTransfer, CreateTransferSchema } from './createTransfer.js';
+import { getTransfer, GetTransferSchema } from './getTransfer.js';
+import { listTransfers, ListTransfersSchema } from './listTransfers.js';
+import { updateTransfer, UpdateTransferSchema } from './updateTransfer.js';
+import { retryTransfer, RetryTransferSchema } from './retryTransfer.js';
 
 function createErrorResponse(message: string) {
   return {
@@ -265,504 +70,72 @@ function createErrorResponse(message: string) {
   };
 }
 
+/** Every v4 tool's handler: run the call, and turn whatever it throws into an MCP error naming what was being done. */
+const handler =
+  <A, R>(run: (args: A) => Promise<R>, doing: string) =>
+  async (args: A) => {
+    try {
+      return await run(args);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return createErrorResponse(`Error ${doing}: ${message}`);
+    }
+  };
 
-export async function handleCreateCustomer(args: CreateCustomerArgs) {
-  try {
-    return await createCustomer(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating customer: ${message}`);
-  }
-}
-
-export async function handleCreateCharge(args: CreateChargeArgs) {
-  try {
-    return await createCharge(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating charge: ${message}`);
-  }
-}
-
-export async function handleGetCharge(args: GetChargeArgs) {
-  try {
-    return await getCharge(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving charge: ${message}`);
-  }
-}
-
-export async function handleCreateRefund(args: CreateRefundArgs) {
-  try {
-    return await createRefund(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating refund: ${message}`);
-  }
-}
-
-export async function handleGetCustomer(args: GetCustomerArgs) {
-  try {
-    return await getCustomer(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving customer: ${message}`);
-  }
-}
-
-export async function handleGetRefund(args: GetRefundArgs) {
-  try {
-    return await getRefund(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving refund: ${message}`);
-  }
-}
-
-export async function handleListCustomers(args: ListCustomersArgs) {
-  try {
-    return await listCustomers(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing customers: ${message}`);
-  }
-}
-
-export async function handleSearchCustomers(args: SearchCustomersArgs) {
-  try {
-    return await searchCustomers(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error searching customers: ${message}`);
-  }
-}
-
-export async function handleUpdateCustomer(args: UpdateCustomerArgs) {
-  try {
-    return await updateCustomer(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error updating customer: ${message}`);
-  }
-}
-
-export async function handleListCharges(args: ListChargesArgs) {
-  try {
-    return await listCharges(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing charges: ${message}`);
-  }
-}
-
-export async function handleUpdateCharge(args: UpdateChargeArgs) {
-  try {
-    return await updateCharge(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error updating charge: ${message}`);
-  }
-}
-
-export async function handleListRefunds(args: ListRefundsArgs) {
-  try {
-    return await listRefunds(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing refunds: ${message}`);
-  }
-}
-
-export async function handleListPaymentMethods(args: ListPaymentMethodsArgs) {
-  try {
-    return await listPaymentMethods(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing payment methods: ${message}`);
-  }
-}
-
-export async function handleGetFees(args: GetFeesArgs) {
-  try {
-    return await getFees(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving fees: ${message}`);
-  }
-}
-
-export async function handleGetBanks(args: GetBanksArgs) {
-  try {
-    return await getBanks(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving banks: ${message}`);
-  }
-}
-
-export async function handleGetMobileNetworks(args: GetMobileNetworksArgs) {
-  try {
-    return await getMobileNetworks(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving mobile networks: ${message}`);
-  }
-}
-
-export async function handleGetWalletBalance(args: GetWalletBalanceArgs) {
-  try {
-    return await getWalletBalance(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving wallet balance: ${message}`);
-  }
-}
-
-export async function handleListWalletBalances(args: ListWalletBalancesArgs) {
-  try {
-    return await listWalletBalances(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing wallet balances: ${message}`);
-  }
-}
-
-export async function handleGetWalletStatement(args: GetWalletStatementArgs) {
-  try {
-    return await getWalletStatement(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving wallet statement: ${message}`);
-  }
-}
-
-export async function handleResolveWalletAccount(args: ResolveWalletAccountArgs) {
-  try {
-    return await resolveWalletAccount(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error resolving wallet account: ${message}`);
-  }
-}
-
-export async function handleListSettlements(args: ListSettlementsArgs) {
-  try {
-    return await listSettlements(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing settlements: ${message}`);
-  }
-}
-
-export async function handleGetSettlement(args: GetSettlementArgs) {
-  try {
-    return await getSettlement(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving settlement: ${message}`);
-  }
-}
-
-export async function handleListChargebacks(args: ListChargebacksArgs) {
-  try {
-    return await listChargebacks(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing chargebacks: ${message}`);
-  }
-}
-
-export async function handleGetChargeback(args: GetChargebackArgs) {
-  try {
-    return await getChargeback(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving chargeback: ${message}`);
-  }
-}
-
-export async function handleCreateChargeback(args: CreateChargebackArgs) {
-  try {
-    return await createChargeback(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating chargeback: ${message}`);
-  }
-}
-
-export async function handleUpdateChargeback(args: UpdateChargebackArgs) {
-  try {
-    return await updateChargeback(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error updating chargeback: ${message}`);
-  }
-}
-
-export async function handleCreateOrder(args: CreateOrderArgs) {
-  try {
-    return await createOrder(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating order: ${message}`);
-  }
-}
-
-export async function handleGetOrder(args: GetOrderArgs) {
-  try {
-    return await getOrder(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving order: ${message}`);
-  }
-}
-
-export async function handleCreateVirtualAccount(args: CreateVirtualAccountArgs) {
-  try {
-    return await createVirtualAccount(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating virtual account: ${message}`);
-  }
-}
-
-export async function handleGetVirtualAccount(args: GetVirtualAccountArgs) {
-  try {
-    return await getVirtualAccount(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving virtual account: ${message}`);
-  }
-}
-
-export async function handleQuoteTransferRate(args: QuoteTransferRateArgs) {
-  try {
-    return await quoteTransferRate(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error quoting transfer rate: ${message}`);
-  }
-}
-
-export async function handleGetTransferRate(args: GetTransferRateArgs) {
-  try {
-    return await getTransferRate(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving transfer rate: ${message}`);
-  }
-}
-
-
-
-export async function handleCreateOrchestratorTransfer(
-  args: CreateOrchestratorTransferArgs,
-) {
-  try {
-    return await createOrchestratorTransfer(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(
-      `Error creating orchestrator transfer: ${message}`,
-    );
-  }
-}
-
-export async function handleResendWebhook(args: ResendWebhookArgs) {
-  try {
-    return await resendWebhook(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error resending webhook: ${message}`);
-  }
-}
-
-export async function handleGetBankBranches(args: GetBankBranchesArgs) {
-  try {
-    return await getBankBranches(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving bank branches: ${message}`);
-  }
-}
-
-export async function handleResolveBankAccount(args: ResolveBankAccountArgs) {
-  try {
-    return await resolveBankAccount(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error resolving bank account: ${message}`);
-  }
-}
-
-export async function handleListOrders(args: ListOrdersArgs) {
-  try {
-    return await listOrders(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing orders: ${message}`);
-  }
-}
-
-export async function handleUpdateOrder(args: UpdateOrderArgs) {
-  try {
-    return await updateOrder(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error updating order: ${message}`);
-  }
-}
-
-export async function handleListVirtualAccounts(args: ListVirtualAccountsArgs) {
-  try {
-    return await listVirtualAccounts(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing virtual accounts: ${message}`);
-  }
-}
-
-export async function handleUpdateVirtualAccount(args: UpdateVirtualAccountArgs) {
-  try {
-    return await updateVirtualAccount(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error updating virtual account: ${message}`);
-  }
-}
-
-export async function handleListTransferRecipients(
-  args: ListTransferRecipientsArgs,
-) {
-  try {
-    return await listTransferRecipients(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing transfer recipients: ${message}`);
-  }
-}
-
-export async function handleCreateTransferRecipient(
-  args: CreateTransferRecipientArgs,
-) {
-  try {
-    return await createTransferRecipient(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating transfer recipient: ${message}`);
-  }
-}
-
-export async function handleGetTransferRecipient(args: GetTransferRecipientArgs) {
-  try {
-    return await getTransferRecipient(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving transfer recipient: ${message}`);
-  }
-}
-
-export async function handleDeleteTransferRecipient(
-  args: DeleteTransferRecipientArgs,
-) {
-  try {
-    return await deleteTransferRecipient(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error deleting transfer recipient: ${message}`);
-  }
-}
-
-export async function handleListTransferSenders(args: ListTransferSendersArgs) {
-  try {
-    return await listTransferSenders(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing transfer senders: ${message}`);
-  }
-}
-
-export async function handleCreateTransferSender(args: CreateTransferSenderArgs) {
-  try {
-    return await createTransferSender(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating transfer sender: ${message}`);
-  }
-}
-
-export async function handleGetTransferSender(args: GetTransferSenderArgs) {
-  try {
-    return await getTransferSender(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving transfer sender: ${message}`);
-  }
-}
-
-export async function handleDeleteTransferSender(args: DeleteTransferSenderArgs) {
-  try {
-    return await deleteTransferSender(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error deleting transfer sender: ${message}`);
-  }
-}
-
-export async function handleCreateTransfer(args: CreateTransferArgs) {
-  try {
-    return await createTransfer(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error creating transfer: ${message}`);
-  }
-}
-
-export async function handleGetTransfer(args: GetTransferArgs) {
-  try {
-    return await getTransfer(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving transfer: ${message}`);
-  }
-}
-
-export async function handleListTransfers(args: ListTransfersArgs) {
-  try {
-    return await listTransfers(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error listing transfers: ${message}`);
-  }
-}
-
-export async function handleUpdateTransfer(args: UpdateTransferArgs) {
-  try {
-    return await updateTransfer(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error updating transfer: ${message}`);
-  }
-}
-
-export async function handleRetryTransfer(args: RetryTransferArgs) {
-  try {
-    return await retryTransfer(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrying transfer: ${message}`);
-  }
-}
-
-export async function handleGetPaymentMethod(args: GetPaymentMethodArgs) {
-  try {
-    return await getPaymentMethod(args);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return createErrorResponse(`Error retrieving payment method: ${message}`);
-  }
-}
+export const handleCreateCustomer = handler(createCustomer, 'creating customer');
+export const handleCreateCharge = handler(createCharge, 'creating charge');
+export const handleGetCharge = handler(getCharge, 'retrieving charge');
+export const handleCreateRefund = handler(createRefund, 'creating refund');
+export const handleGetCustomer = handler(getCustomer, 'retrieving customer');
+export const handleGetRefund = handler(getRefund, 'retrieving refund');
+export const handleListCustomers = handler(listCustomers, 'listing customers');
+export const handleSearchCustomers = handler(searchCustomers, 'searching customers');
+export const handleUpdateCustomer = handler(updateCustomer, 'updating customer');
+export const handleListCharges = handler(listCharges, 'listing charges');
+export const handleUpdateCharge = handler(updateCharge, 'updating charge');
+export const handleListRefunds = handler(listRefunds, 'listing refunds');
+export const handleListPaymentMethods = handler(listPaymentMethods, 'listing payment methods');
+export const handleGetFees = handler(getFees, 'retrieving fees');
+export const handleGetBanks = handler(getBanks, 'retrieving banks');
+export const handleGetMobileNetworks = handler(getMobileNetworks, 'retrieving mobile networks');
+export const handleGetWalletBalance = handler(getWalletBalance, 'retrieving wallet balance');
+export const handleListWalletBalances = handler(listWalletBalances, 'listing wallet balances');
+export const handleGetWalletStatement = handler(getWalletStatement, 'retrieving wallet statement');
+export const handleResolveWalletAccount = handler(resolveWalletAccount, 'resolving wallet account');
+export const handleListSettlements = handler(listSettlements, 'listing settlements');
+export const handleGetSettlement = handler(getSettlement, 'retrieving settlement');
+export const handleListChargebacks = handler(listChargebacks, 'listing chargebacks');
+export const handleGetChargeback = handler(getChargeback, 'retrieving chargeback');
+export const handleCreateChargeback = handler(createChargeback, 'creating chargeback');
+export const handleUpdateChargeback = handler(updateChargeback, 'updating chargeback');
+export const handleCreateOrder = handler(createOrder, 'creating order');
+export const handleGetOrder = handler(getOrder, 'retrieving order');
+export const handleCreateVirtualAccount = handler(createVirtualAccount, 'creating virtual account');
+export const handleGetVirtualAccount = handler(getVirtualAccount, 'retrieving virtual account');
+export const handleQuoteTransferRate = handler(quoteTransferRate, 'quoting transfer rate');
+export const handleGetTransferRate = handler(getTransferRate, 'retrieving transfer rate');
+export const handleCreateOrchestratorTransfer = handler(createOrchestratorTransfer, 'creating orchestrator transfer');
+export const handleResendWebhook = handler(resendWebhook, 'resending webhook');
+export const handleGetBankBranches = handler(getBankBranches, 'retrieving bank branches');
+export const handleResolveBankAccount = handler(resolveBankAccount, 'resolving bank account');
+export const handleListOrders = handler(listOrders, 'listing orders');
+export const handleUpdateOrder = handler(updateOrder, 'updating order');
+export const handleListVirtualAccounts = handler(listVirtualAccounts, 'listing virtual accounts');
+export const handleUpdateVirtualAccount = handler(updateVirtualAccount, 'updating virtual account');
+export const handleListTransferRecipients = handler(listTransferRecipients, 'listing transfer recipients');
+export const handleCreateTransferRecipient = handler(createTransferRecipient, 'creating transfer recipient');
+export const handleGetTransferRecipient = handler(getTransferRecipient, 'retrieving transfer recipient');
+export const handleDeleteTransferRecipient = handler(deleteTransferRecipient, 'deleting transfer recipient');
+export const handleListTransferSenders = handler(listTransferSenders, 'listing transfer senders');
+export const handleCreateTransferSender = handler(createTransferSender, 'creating transfer sender');
+export const handleGetTransferSender = handler(getTransferSender, 'retrieving transfer sender');
+export const handleDeleteTransferSender = handler(deleteTransferSender, 'deleting transfer sender');
+export const handleCreateTransfer = handler(createTransfer, 'creating transfer');
+export const handleGetTransfer = handler(getTransfer, 'retrieving transfer');
+export const handleListTransfers = handler(listTransfers, 'listing transfers');
+export const handleUpdateTransfer = handler(updateTransfer, 'updating transfer');
+export const handleRetryTransfer = handler(retryTransfer, 'retrying transfer');
+export const handleGetPaymentMethod = handler(getPaymentMethod, 'retrieving payment method');
 
 export function registerV4PaymentMethodTools() {
   registerV4Tools();
@@ -780,7 +153,6 @@ export function registerV4Tools() {
     CreateCustomerSchema,
     async (args) => handleCreateCustomer(args),
   );
-
 
   server.tool(
     'create_charge',
@@ -1128,8 +500,6 @@ export function registerV4Tools() {
     async (args) => handleGetTransferRate(args),
   );
 
-
-
   server.tool(
     'create_orchestrator_transfer',
     [
@@ -1347,7 +717,7 @@ export function registerV4Tools() {
     'retry_transfer',
     [
       'Retry or duplicate a Flutterwave v4 transfer (POST /transfers/{id}/retries).',
-      'action is retry or duplicate.',
+      'action is retry or duplicate. An "unknown" answer means the payout may have been sent: do not call this again, look it up first.',
       'Available in v4 mode (the default).',
     ].join(' '),
     RetryTransferSchema,

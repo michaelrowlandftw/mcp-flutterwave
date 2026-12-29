@@ -1,10 +1,9 @@
 import { z } from 'zod';
-import { flwV4Fetch } from '../../client/v4/http.js';
 import {
   TransferPostRetryBody,
   TransferPostRetryParams,
 } from '../../client/generated/v4/transfers-retry.zod.js';
-import { v4JsonResult } from './httpResult.js';
+import { safeCreate } from './safeCreate.js';
 
 export const RetryTransferSchema = {
   id: z.string().min(1).describe('ID of the transfer to retry or duplicate.'),
@@ -45,9 +44,17 @@ export async function retryTransfer(args: RetryTransferArgs) {
     );
   }
 
-  const response = await flwV4Fetch(
-    `/transfers/${encodeURIComponent(idParsed.data.id)}/retries`,
-    { method: 'POST', body: JSON.stringify(body.data) },
-  );
-  return v4JsonResult(response, 'retry transfer');
+  // A retry or a duplicate is a new payout, so a timeout or a 5xx is "unknown", never "failed": a second call would
+  // send it again under a new idempotency key. No lookup and no `reference` go to safeCreate, so it never sends twice
+  // by itself, and the key is never the original transfer's (createTransfer uses the reference as its key).
+  const { reference } = body.data as { reference?: string };
+  return safeCreate({
+    path: `/transfers/${encodeURIComponent(idParsed.data.id)}/retries`,
+    body: body.data,
+    label: 'retry transfer',
+    lookupHint:
+      `The payout may have been sent. Check get_transfer for ${idParsed.data.id}, and list_transfers for today` +
+      `${reference ? ` for reference ${reference}` : ''}: a retry or duplicate can be a transfer of its own. ` +
+      'Retry only once both show that nothing was sent.',
+  });
 }
