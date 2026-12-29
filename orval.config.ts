@@ -20,11 +20,11 @@ const zodOutput = (target: string) =>
     target,
     override: {
       zod: {
-        // Repo depends on zod@3; pin so CI/local output stays identical.
+        // The repo runs zod 4. Output stays in the zod 3 style zod 4 also accepts, so the committed files do not change.
         version: 3 as const,
         // MCP tools need request validation (body/header/param/query).
         // Skip response schemas for now — Flutterwave's processor_response
-        // enum-of-objects emits invalid zod.literal({…}) under zod@3.
+        // enum-of-objects emits invalid zod.literal({…}) in that style.
         generate: {
           body: true,
           header: true,

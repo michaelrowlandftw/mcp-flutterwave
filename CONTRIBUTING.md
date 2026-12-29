@@ -189,7 +189,7 @@ Notes on the current v4 codegen state:
 - `list_transfers` validates with `TransfersListQueryParams` from `src/client/generated/v4/transfers-list.zod.ts`.
 - `update_transfer` validates with `TransferPutBody` from `src/client/generated/v4/transfers-update.zod.ts`.
 - `retry_transfer` validates with `TransferPostRetryBody` from `src/client/generated/v4/transfers-retry.zod.ts`.
-- Orval is configured with `response: false` in [`orval.config.ts`](orval.config.ts): Flutterwave's `processor_response` enum-of-objects emits invalid `zod.literal({…})` under zod@3. Request body/header/param/query schemas are generated.
+- Orval is configured with `response: false` in [`orval.config.ts`](orval.config.ts): Flutterwave's `processor_response` enum-of-objects emits invalid `zod.literal({…})` in the zod 3 output style the config pins (the repo itself runs zod 4). Request body/header/param/query schemas are generated.
 - After editing a v4 YAML fragment, run `npm run generate:v4` (or `npm run build`) and commit the updated Zod files under `src/client/generated/v4/`.
 
 ### Testing
