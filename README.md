@@ -1,14 +1,13 @@
 # mcp-flutterwave
 
-[![CI](https://github.com/bajoski34/mcp-flutterwave/actions/workflows/ci.yml/badge.svg)](https://github.com/bajoski34/mcp-flutterwave/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/mcp-flutterwave.svg)](https://www.npmjs.com/package/mcp-flutterwave)
-[![npm downloads](https://img.shields.io/npm/dm/mcp-flutterwave.svg)](https://www.npmjs.com/package/mcp-flutterwave)
-[![Docker](https://img.shields.io/badge/ghcr.io-mcp--flutterwave-blue?logo=docker)](https://github.com/bajoski34/mcp-flutterwave/pkgs/container/mcp-flutterwave)
+[![CI](https://github.com/michaelrowlandftw/mcp-flutterwave/actions/workflows/ci.yml/badge.svg)](https://github.com/michaelrowlandftw/mcp-flutterwave/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![Node.js](https://img.shields.io/node/v/mcp-flutterwave.svg)](https://www.npmjs.com/package/mcp-flutterwave)
+![Node.js 22 or later](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)
 [![MCP](https://img.shields.io/badge/MCP-compatible-blue.svg)](https://modelcontextprotocol.io)
 
 An [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server that enables AI assistants to interact with the Flutterwave API: create payment links, charge saved cards, bank accounts and mobile money, manage transfers, collect via virtual accounts, pay bills, and more. Card numbers never pass through the AI model.
+
+> **This version is not on npm or a container registry: build it from source** ([Installation](#installation)). `npm install mcp-flutterwave`, `npx mcp-flutterwave` and `ghcr.io/bajoski34/mcp-flutterwave` fetch the [original project](https://github.com/bajoski34/mcp-flutterwave) this repository was forked from (npm served its 1.5.0 on 2027-01-01), which has neither the spec-driven v3 tools nor the safety controls described here.
 
 > **Note:** The server targets the Flutterwave v4 API by default. Set `FLW_API_VERSION=v3` to register the v3 tool set instead. An existing install that sets only `FLW_SECRET_KEY` (no `FLW_CLIENT_ID`) stays on v3 and prints a warning. A process registers one version at a time.
 
@@ -25,7 +24,7 @@ Decided with Flutterwave Security (review of DX-RFC-001, 2026-11-17; adopted 202
 | Bank account, mobile money, M-Pesa, USSD charges | ✅ | `initiateCharge` with `type` (for example `mobile_money_ghana`, `mpesa`, `ussd`) through `move_money_flutterwave_api` (v3); the result names the customer's redirect whichever field V3 used |
 | BVN | ✅ Restricted | `initiate_bvn_verification` asks for confirmation before a BVN is sent; `get_bvn_details` answers match / no-match only, with no identity data |
 | Every other v3 operation | ✅ Spec-driven (v3) | `list_flutterwave_operations` and `get_flutterwave_operation` find it; `read_flutterwave_api`, `write_flutterwave_api`, `move_money_flutterwave_api` and `send_identity_flutterwave_api` call it, with the same confirmation, caps and read-only rules. See [Spec-driven tools](#spec-driven-tools-v3) |
-| FX trades (`/trade`) | ❌ Not in v3 here | Not measured yet: the test suite's monitor tries a Test Mode trade daily from 2026-12-12, and trades return with the first spec that has them measured. RFQ quotes (`requestQuote`) are offered; from the next runtime spec they are a money operation, capped on `quantity` |
+| FX quotes and trades (`/rfq`, `/trade`) | ⚠️ Trades not tested | `requestQuote` and `initiateTrade` are money operations: a quote is capped on its `quantity`, and a trade is refused while a cap is set. No trade has been completed in Test Mode yet (a quote was still unpriced after 45 minutes on 2026-12-14), so the trade operations come from the docs only |
 | Live mode | ⛔ Off until Security approves | The conditions are built in and checked at start-up: see [Live mode](#live-mode) and [docs/security.md](docs/security.md) |
 
 The two tokenised-charge rules (3D Secure on every charge by default; customer-not-present needs enablement) are Flutterwave's stated behaviour and are **still to be verified** with a Test Mode tokenised charge of a card saved from a 3DS checkout. Nothing here is assumed from the docs alone.
@@ -61,29 +60,30 @@ The two tokenised-charge rules (3D Secure on every charge by default; customer-n
 
 ## Installation
 
-### npm
+### From source
+
+Needs Node.js 22 or later and git.
 
 ```bash
-npm install -g mcp-flutterwave
+git clone https://github.com/michaelrowlandftw/mcp-flutterwave.git
+cd mcp-flutterwave
+npx npm@11.6.2 ci
+npm run build
 ```
 
-### npx (no install needed)
+Your MCP client then starts `node /path/to/mcp-flutterwave/build/index.js --tools=all --read-only`: see [Usage with Claude Desktop](#usage-with-claude-desktop). Start read-only, then drop `--read-only` (in test mode) when you want write tools. To update, pull and run the last two commands again.
 
-```bash
-npx mcp-flutterwave --tools=all --read-only
-```
-
-Start read-only, then drop `--read-only` (in test mode) when you want write tools.
+Use npm 11.6.2, the version pinned in `package.json` (`packageManager`) and used by CI and the Dockerfile, to install from the lock file (as above, or `corepack enable` once); npm 10 disagrees with the lock file about optional peer packages.
 
 ### Docker
 
-Pull the image:
+Build the image from the cloned folder:
 
 ```bash
-docker pull ghcr.io/bajoski34/mcp-flutterwave:latest
+docker build -t mcp-flutterwave .
 ```
 
-The server communicates over stdio, so it must be launched by an MCP client — not run standalone. Configure Claude Desktop to use the Docker image as the MCP server:
+The server communicates over stdio, so it must be launched by an MCP client — not run standalone. Configure Claude Desktop to use the image as the MCP server:
 
 ```json
 {
@@ -94,7 +94,7 @@ The server communicates over stdio, so it must be launched by an MCP client — 
         "run", "--rm", "-i",
         "-e", "FLW_API_VERSION=v3",
         "-e", "FLW_SECRET_KEY=YOUR_TEST_SECRET_KEY",
-        "ghcr.io/bajoski34/mcp-flutterwave:latest"
+        "mcp-flutterwave"
       ]
     }
   }
@@ -102,8 +102,6 @@ The server communicates over stdio, so it must be launched by an MCP client — 
 ```
 
 The `-i` flag keeps stdin open so Claude Desktop can communicate with the server over stdio. The image starts with `--tools=all --read-only`. For v4 (the default), pass `FLW_CLIENT_ID` and `FLW_CLIENT_SECRET` instead of the v3 secret key. See [Flutterwave v4](#flutterwave-v4).
-
-**Requirements:** Node.js 22 or later (for npm/npx).
 
 ### Live mode
 
@@ -185,7 +183,7 @@ Whether a v3 status is final comes from the same build: `x-status-lifecycle` giv
 
 Mobile money network names come from the same build (`x-networks`, from 2026-12-14): per country, each operator and its names, each `paid` (a production payment sent with it completed) or `candidate`. Flutterwave accepts any network name, an unknown one included, and starts a payment with it, so `POST /v3/charges` is refused before sending when `network` is missing or not a listed name for the charge's country (narrowed by `country`, then `currency`), and when a candidate name is sent for an operator that has a paid one. M-Pesa sends no network and is not checked. A build without `x-networks` is not checked.
 
-The only hand-written v3 tools are the ones that add checks the spec can't express: `verify_payment`, `verify_payout`, `verify_webhook`, and the BVN tools `initiate_bvn_verification` and `get_bvn_details` (match / no-match only; the spec-driven tools refuse the BVN operations). The per-area v3 tools (checkout, charges, transfers, plans, virtual accounts, bills, FX, stablecoins) were removed on 2026-12-02 after the spec-driven tools passed their Test Mode contract tests. FX trades (`/trade`) are not in the candidate spec yet, so they are not offered.
+The only hand-written v3 tools are the ones that add checks the spec can't express: `verify_payment`, `verify_payout`, `verify_webhook`, and the BVN tools `initiate_bvn_verification` and `get_bvn_details` (match / no-match only; the spec-driven tools refuse the BVN operations). The per-area v3 tools (checkout, charges, transfers, plans, virtual accounts, bills, FX, stablecoins) were removed on 2026-12-02 after the spec-driven tools passed their Test Mode contract tests.
 
 ## Flutterwave v4
 
@@ -257,22 +255,7 @@ This server never takes a card number, CVV or PIN. Two paths:
 
 ## MCP Server Setup
 
-### Via npm
-
-```bash
-npm install -g mcp-flutterwave
-```
-
-### Via GitHub
-
-```bash
-git clone https://github.com/bajoski34/mcp-flutterwave.git
-cd mcp-flutterwave
-npm install
-npm run build
-```
-
-Use npm 11.6.2, the version pinned in `package.json` (`packageManager`) and used by CI and the Dockerfile, to install from the lock file (`npx npm@11.6.2 ci`, or `corepack enable` once); npm 10 disagrees with the lock file about optional peer packages.
+Install and build it first: [Installation](#installation).
 
 ### Contract tests (sandbox)
 
@@ -302,24 +285,7 @@ Add the following to your `claude_desktop_config.json`. See the [MCP quickstart]
 
 Pass `--tools=all` to enable every tool, or a comma-separated list to restrict them. The examples start read-only (`--read-only`); remove it in test mode when you want write tools. With live keys (once approved) list each tool instead of `all`.
 
-### Via npm
-
-```json
-{
-  "mcpServers": {
-    "flutterwave": {
-      "command": "mcp-flutterwave",
-      "args": ["--tools=all", "--read-only"],
-      "env": {
-        "FLW_API_VERSION": "v3",
-        "FLW_SECRET_KEY": "YOUR_TEST_SECRET_KEY"
-      }
-    }
-  }
-}
-```
-
-### Via local build
+### v3
 
 ```json
 {
@@ -359,14 +325,18 @@ verify_payout                   verify_webhook                  get_sandbox_scen
 
 In v4 mode (the default), `--tools=all` enables the [v4 accepted tool names](#flutterwave-v4) instead.
 
-### Via npm (v4)
+### v4
 
 ```json
 {
   "mcpServers": {
     "flutterwave": {
-      "command": "mcp-flutterwave",
-      "args": ["--tools=all", "--read-only"],
+      "command": "node",
+      "args": [
+        "/path/to/mcp-flutterwave/build/index.js",
+        "--tools=all",
+        "--read-only"
+      ],
       "env": {
         "FLW_API_VERSION": "v4",
         "FLW_CLIENT_ID": "YOUR_CLIENT_ID",
@@ -388,7 +358,7 @@ We welcome contributions! Please read our [Contributing Guide](./CONTRIBUTING.md
 
 ## Changelog
 
-All notable changes are documented in [GitHub Releases](https://github.com/bajoski34/mcp-flutterwave/releases).
+This version has no releases yet: changes are in the [merged pull requests](https://github.com/michaelrowlandftw/mcp-flutterwave/pulls?q=is%3Apr+is%3Amerged).
 
 ---
 

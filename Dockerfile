@@ -29,6 +29,8 @@ COPY package*.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
 COPY --from=builder /app/build ./build
+# The v3 and v4 tools both read spec/flutterwave-v3.runtime.json at start-up; without it the server exits.
+COPY spec/ ./spec/
 
 # Run as the unprivileged node user, not root (security review L6).
 USER node
