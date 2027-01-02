@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Flutterwave V3 (candidate, runtime build)",
-  "version": "0.1.0-candidate+20261231",
+  "version": "0.1.0-candidate+20270101",
   "description": "Request side of the candidate Flutterwave V3 spec, generated from measured Test Mode and production answers. Runtime build for the MCP server: structure only. Operations moving money are marked x-mcp-class: money."
  },
  "servers": [
@@ -98,7 +98,7 @@
           "type": "string"
          },
          "amount": {
-          "type": "integer"
+          "type": "number"
          },
          "email": {
           "type": "string"
@@ -445,7 +445,7 @@
         "type": "object",
         "properties": {
          "amount": {
-          "type": "integer"
+          "type": "number"
          },
          "country": {
           "type": "string"
@@ -668,7 +668,7 @@
            "type": "object",
            "properties": {
             "amount": {
-             "type": "integer"
+             "type": "number"
             },
             "country": {
              "type": "string"
@@ -742,7 +742,7 @@
            "type": "object",
            "properties": {
             "amount": {
-             "type": "integer"
+             "type": "number"
             },
             "from": {
              "type": "string"
@@ -781,7 +781,7 @@
            "type": "object",
            "properties": {
             "amount": {
-             "type": "integer"
+             "type": "number"
             },
             "country": {
              "type": "string"
@@ -901,7 +901,7 @@
              "type": "string"
             },
             "amount": {
-             "type": "integer"
+             "type": "number"
             },
             "bank_code": {
              "type": "string"
@@ -1250,7 +1250,7 @@
           "x-charge-type": "ach_payment",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1266,6 +1266,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           }
          },
@@ -1274,7 +1287,7 @@
           "x-charge-type": "applepay",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1290,6 +1303,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           }
          },
@@ -1298,7 +1324,7 @@
           "x-charge-type": "bank_transfer",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1317,6 +1343,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1342,7 +1381,7 @@
             "type": "string"
            },
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1358,6 +1397,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1375,7 +1427,7 @@
           "x-charge-type": "enaira",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1391,6 +1443,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           }
          },
@@ -1399,7 +1464,7 @@
           "x-charge-type": "fawry_pay",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1418,6 +1483,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1433,7 +1511,7 @@
           "x-charge-type": "googlepay",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1449,6 +1527,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           }
          },
@@ -1457,7 +1548,7 @@
           "x-charge-type": "mobile_money_franco",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "country": {
             "type": "string"
@@ -1482,6 +1573,19 @@
            },
            "network": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1497,7 +1601,7 @@
           "x-charge-type": "mobile_money_ghana",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1519,6 +1623,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1535,7 +1652,7 @@
           "x-charge-type": "mobile_money_rwanda",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1560,6 +1677,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1575,7 +1705,7 @@
           "x-charge-type": "mobile_money_tanzania",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1597,6 +1727,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1612,7 +1755,7 @@
           "x-charge-type": "mobile_money_uganda",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1634,6 +1777,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1649,7 +1805,7 @@
           "x-charge-type": "mobile_money_zambia",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1674,6 +1830,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1689,7 +1858,7 @@
           "x-charge-type": "mpesa",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1708,6 +1877,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1723,7 +1905,7 @@
           "x-charge-type": "opay",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1739,6 +1921,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1756,7 +1951,7 @@
             "type": "string"
            },
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -1772,6 +1967,19 @@
            },
            "tx_ref": {
             "type": "string"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            }
            }
           },
           "required": [
@@ -1786,7 +1994,7 @@
           "type": "object",
           "properties": {
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "currency": {
             "type": "string"
@@ -2072,7 +2280,7 @@
         "type": "object",
         "properties": {
          "amount": {
-          "type": "integer"
+          "type": "number"
          },
          "currency": {
           "type": "string"
@@ -2607,7 +2815,7 @@
           "type": "string"
          },
          "quantity": {
-          "type": "integer"
+          "type": "number"
          },
          "reference": {
           "type": "string"
@@ -3294,7 +3502,7 @@
         "type": "object",
         "properties": {
          "amount": {
-          "type": "integer"
+          "type": "number"
          },
          "callbackurl": {
           "type": "string"
@@ -3509,7 +3717,7 @@
             "type": "string"
            },
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "beneficiary_name": {
             "type": "string"
@@ -3615,7 +3823,7 @@
             "type": "string"
            },
            "amount": {
-            "type": "integer"
+            "type": "number"
            },
            "beneficiary_name": {
             "type": "string"
@@ -3906,7 +4114,7 @@
         "type": "object",
         "properties": {
          "amount": {
-          "type": "integer"
+          "type": "number"
          },
          "currency": {
           "type": "string"
